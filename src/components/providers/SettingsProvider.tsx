@@ -13,6 +13,7 @@ import {
   type HeroImagesSettings,
 } from '@/lib/schemas/settings';
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url';
+import { withFetchTimeout } from '@/lib/fetch-timeout';
 
 interface SettingsContextValue {
   stats:       StatsSettings       | null;
@@ -45,15 +46,6 @@ function optimizeHeroImages(h: HeroImagesSettings | null): HeroImagesSettings | 
 function optimizeAbout(a: AboutSettings | null): AboutSettings | null {
   if (!a?.campusPhotoUrl) return a;
   return { ...a, campusPhotoUrl: optimizeCloudinaryUrl(a.campusPhotoUrl, 1600) };
-}
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('settings timeout')), ms)
-    ),
-  ]);
 }
 
 async function fetchAll(): Promise<SettingsContextValue> {
@@ -103,13 +95,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
     async function run() {
       try {
-        const data = await withTimeout(fetchAll(), 5000);
+        const data = await withFetchTimeout(fetchAll(), 5000);
         if (!cancelled) setValue(data);
       } catch {
         await new Promise<void>(r => { retryTimer = setTimeout(r, 1000); });
         if (cancelled) return;
         try {
-          const data = await withTimeout(fetchAll(), 8000);
+          const data = await withFetchTimeout(fetchAll(), 8000);
           if (!cancelled) setValue(data);
         } catch {
           // keep null values — consumers use i18n fallbacks

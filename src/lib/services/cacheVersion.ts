@@ -46,7 +46,12 @@ function getServerVersions(): Promise<Record<string, number> | null> {
  * Returnerar 'cache' om lokal data är färsk, 'server' annars.
  * Faller alltid tillbaka till 'server' vid nätverks- eller localStorage-fel.
  */
-export async function getDataSource(key: CacheKey): Promise<'cache' | 'server'> {
+// Färskhet lagras per query/dokument (scope): flera queries delar samma
+// serverversion, men en lyckad hämtning av en får inte göra en annan "färsk".
+const localKey = (key: CacheKey, scope?: string) =>
+  scope ? `cacheVersion_${key}_${scope}` : `cacheVersion_${key}`;
+
+export async function getDataSource(key: CacheKey, scope?: string): Promise<'cache' | 'server'> {
   try {
     const versions = await getServerVersions();
     const serverVersion = versions?.[key];
@@ -54,7 +59,7 @@ export async function getDataSource(key: CacheKey): Promise<'cache' | 'server'> 
 
     let localVersion: number | null = null;
     try {
-      const raw = localStorage.getItem(`cacheVersion_${key}`);
+      const raw = localStorage.getItem(localKey(key, scope));
       localVersion = raw ? Number(raw) : null;
     } catch {
       return 'server';
@@ -79,12 +84,12 @@ export async function getDataSource(key: CacheKey): Promise<'cache' | 'server'> 
  * serverhämtning — nästa sidvisning kan då gå mot IndexedDB-cachen.
  * Återanvänder den memoiserade versionsläsningen (ingen extra read).
  */
-export async function markCacheFresh(key: CacheKey): Promise<void> {
+export async function markCacheFresh(key: CacheKey, scope?: string): Promise<void> {
   try {
     const versions = await getServerVersions();
     const serverVersion = versions?.[key];
     if (!serverVersion) return;
-    localStorage.setItem(`cacheVersion_${key}`, String(serverVersion));
+    localStorage.setItem(localKey(key, scope), String(serverVersion));
   } catch {
     // Kunde inte läsa version eller skriva localStorage — nästa besök
     // går mot servern igen, vilket är det säkra utfallet.

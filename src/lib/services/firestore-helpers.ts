@@ -90,8 +90,9 @@ export function startOfTodayStockholmIso(): string {
 export async function getDocsWithCacheStrategy(
   q: Query,
   key: CacheKey,
+  scope?: string,
 ): Promise<QuerySnapshot> {
-  const source = await getDataSource(key);
+  const source = await getDataSource(key, scope);
   if (source === 'cache') {
     try {
       const snap = await withFetchTimeout(getDocsFromCache(q));
@@ -99,12 +100,12 @@ export async function getDocsWithCacheStrategy(
       return snap;
     } catch {
       const snap = await withFetchTimeout(getDocsFromServer(q));
-      void markCacheFresh(key);
+      void markCacheFresh(key, scope);
       return snap;
     }
   }
   const snap = await withFetchTimeout(getDocsFromServer(q));
-  void markCacheFresh(key);
+  void markCacheFresh(key, scope);
   return snap;
 }
 

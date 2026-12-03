@@ -452,7 +452,7 @@ export function CareerContent() {
                     aria-busy="true"
                     aria-label={opportunity.loading}
                   >
-                    <JobCardSkeleton count={4} variant="row" />
+                    <JobCardSkeleton count={4} />
                   </motion.div>
                 ) : !error && filteredItems.length > 0 ? (
                   <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>

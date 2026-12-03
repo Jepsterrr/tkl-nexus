@@ -1,5 +1,5 @@
 import {
-  doc, getDoc, getDocFromCache, getDocFromServer, setDoc,
+  doc, getDoc, getDocFromCache, setDoc,
   collection, addDoc, updateDoc, deleteDoc,
   orderBy, query,
   type DocumentSnapshot,
@@ -7,8 +7,8 @@ import {
 import type { z } from 'zod';
 import { db } from '@/lib/firebase';
 import { withFetchTimeout } from '@/lib/fetch-timeout';
-import { getDataSource, bumpCacheVersion } from './cacheVersion';
-import { getDocsWithCacheStrategy, parseSnapshot, omitUndefined } from './firestore-helpers';
+import { getDataSource, markCacheFresh, bumpCacheVersion } from './cacheVersion';
+import { getDocsWithCacheStrategy, parseSnapshot, omitUndefined, undefinedToDeleteField } from './firestore-helpers';
 import {
   StatsSettingsSchema,        type StatsSettings,
   ContactSettingsSchema,      type ContactSettings,
@@ -27,15 +27,17 @@ const bump = () =>
 /** Dokumentläsning enligt cacheVersion-strategin (cache om färsk, annars server). */
 async function getSettingsDoc(docId: string): Promise<DocumentSnapshot> {
   const ref = doc(db, 'settings', docId);
-  const source = await getDataSource('settings');
+  const source = await getDataSource('settings', docId);
   if (source === 'cache') {
     try {
       return await withFetchTimeout(getDocFromCache(ref));
     } catch {
-      return withFetchTimeout(getDocFromServer(ref));
+      // fall through till serverhämtning
     }
   }
-  return withFetchTimeout(getDoc(ref));
+  const snap = await withFetchTimeout(getDoc(ref));
+  if (!snap.metadata.fromCache) void markCacheFresh('settings', docId);
+  return snap;
 }
 
 /**
@@ -57,9 +59,10 @@ function makeSettingsIO<S extends z.ZodTypeAny>(docId: string, schema: S) {
     },
     async save(data: z.input<S>): Promise<void> {
       const validated = schema.parse(data);
+      // Tömda fält (undefined) ska raderas — merge skulle annars lämna gamla värdet kvar.
       await setDoc(
         doc(db, 'settings', docId),
-        omitUndefined(validated as Record<string, unknown>),
+        undefinedToDeleteField(validated as Record<string, unknown>),
         { merge: true },
       );
       bump();
@@ -102,7 +105,7 @@ const TIMELINE_COL = () => collection(db, 'settings', 'timeline', 'items');
 
 export async function getTimelineItems(): Promise<TimelineItem[]> {
   const q = query(TIMELINE_COL(), orderBy('order', 'asc'));
-  const snap = await getDocsWithCacheStrategy(q, 'settings');
+  const snap = await getDocsWithCacheStrategy(q, 'settings', 'timeline');
   return parseSnapshot(snap, TimelineItemSchema, 'settings:timeline');
 }
 

@@ -28,7 +28,7 @@ const bump = () =>
 
 export async function getPublishedEventTypes(): Promise<TKLEventType[]> {
   const q = query(ITEMS_REF(), where('published', '==', true), orderBy('order', 'asc'));
-  const snapshot = await getDocsWithCacheStrategy(q, 'settings');
+  const snapshot = await getDocsWithCacheStrategy(q, 'settings', 'eventTypes');
   return parseSnapshot(snapshot, EventTypeSchema, 'eventTypes');
 }
 

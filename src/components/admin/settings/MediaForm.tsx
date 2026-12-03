@@ -147,10 +147,11 @@ export function MediaForm() {
   const handleHeroRevert = async (key: HeroKey, cloudinaryId: string) => {
     setHeroRevert(prev => ({ ...prev, [key]: 'reverting' }));
     try {
-      await deleteFromCloudinary(cloudinaryId);
+      // Firestore först: misslyckas raderingen blir det en orphan-bild, inte en trasig länk.
       const cleared = toHeroSettings({ ...heroState, [key]: { url: '', cloudinaryId: '' } });
       await saveHeroImagesSettings(cleared);
       setHeroState(prev => ({ ...prev, [key]: { url: '', cloudinaryId: '' } }));
+      await deleteFromCloudinary(cloudinaryId);
       setHeroRevert(prev => ({ ...prev, [key]: 'idle' }));
     } catch {
       setHeroRevert(prev => ({ ...prev, [key]: 'error' }));
@@ -160,9 +161,9 @@ export function MediaForm() {
   const handleCampusRevert = async (cloudinaryId: string) => {
     setCampusRevert('reverting');
     try {
-      await deleteFromCloudinary(cloudinaryId);
-      await saveAboutSettings({ campusPhotoUrl: '', campusPhotoCloudinaryId: '' });
+      await saveAboutSettings({ campusPhotoUrl: undefined, campusPhotoCloudinaryId: undefined });
       setCampusState({ url: '', cloudinaryId: '' });
+      await deleteFromCloudinary(cloudinaryId);
       setCampusRevert('idle');
     } catch {
       setCampusRevert('error');
