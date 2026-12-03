@@ -89,8 +89,8 @@ export function PrivacyContent() {
             <SectionCard title={p.controllerTitle}>
               <p className="hero-text-muted text-sm leading-relaxed">{p.controllerBody}</p>
               <p className="hero-text-muted text-sm mt-1">
-                <a href="mailto:web@tklnexus.se" className="underline underline-offset-2 hover:opacity-80 transition-opacity" style={ACCENT}>
-                  web@tklnexus.se
+                <a href="mailto:ao@teknologkaren.se" className="underline underline-offset-2 hover:opacity-80 transition-opacity" style={ACCENT}>
+                  ao@teknologkaren.se
                 </a>
               </p>
             </SectionCard>
@@ -220,11 +220,11 @@ export function PrivacyContent() {
               <p className="hero-text-muted text-sm leading-relaxed">
                 {p.contactBody}{' '}
                 <a
-                  href="mailto:web@tklnexus.se"
+                  href="mailto:ao@teknologkaren.se"
                   className="underline underline-offset-2 hover:opacity-80 transition-opacity"
                   style={ACCENT}
                 >
-                  web@tklnexus.se
+                  ao@teknologkaren.se
                 </a>
               </p>
             </SectionCard>
