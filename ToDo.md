@@ -23,14 +23,13 @@ Cloudinary DPA: https://cloudinary-marketing-res.cloudinary.com/image/upload/v17
 
 - [ ] Återinför NEXUS Deals: sätt `DEALS_ENABLED = true` i `src/lib/features.ts` och justera/ta bort testet 'Deals är dolt' i `e2e/navigation.spec.ts` (lägg även tillbaka `/students/deals` i `public/sitemap.xml` och `public/llms.txt` och ta bort `noindex` i `src/app/students/deals/page.tsx`)
 - [ ] Övriga texter nämner fortfarande förmåner/deals trots att Deals är dolt — besluta om de ska ändras eller vara kvar: `home.ctaStudentsSub` ("Exjobb, events & förmåner"), `subPostDesc` ("Publicera jobb, event och deals.")
-- [ ] Städa dödkod: `src/components/ui/JobCard.tsx` (ersatt av `JobRow`, importeras ingenstans), `JobCardSkeleton` variant `'card'` och i18n-nycklarna `opportunities.pills`/`resultsCount`/`startLabel` (verifiera med grep att de är oanvända innan borttagning)
+- [ ] Städa dödkod: i18n-nycklarna `opportunities.pills`/`resultsCount`/`startLabel` (verifiera med grep att de är oanvända innan borttagning)
 
 ## E2E-tester att lägga till
 
-Befintlig svit (`e2e/`) täcker: rutter/404/skip-länk, språk/tema-toggle, career-drawer, axe WCAG AA (7 sidor × 2 viewports × 2 teman), security headers. Följande saknas, i prioritetsordning:
+Befintlig svit (`e2e/`) täcker: rutter/404/skip-länk, språk/tema-toggle, career-drawer, cookie-samtycke (banner/toggle-synk, inga events före samtycke), axe WCAG AA (7 sidor × 2 viewports × 2 teman), security headers. Följande saknas, i prioritetsordning:
 
 ### P3 — kräver förutsättningar som saknas idag
-- [ ] CookieConsent accept/decline-flöde + CookieSettings-toggeln på `/privacy` (inkl. event-synk banner↔toggle) — blockerad tills `ANALYTICS_ENABLED=true` (ingen av dem renderas nu)
 - [ ] Admin login + AuthGuard-redirect — kräver testanvändare i Firebase Auth eller emulator-setup
 - [ ] Admin CRUD (events/career/deals/products) — kräver emulator (skriv aldrig mot live i test)
 - [ ] Visuell regression (Playwright `toHaveScreenshot`) på hero-sektionerna, bägge teman

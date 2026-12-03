@@ -26,6 +26,17 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Cookie-bannern täcker nederkanten på mobil — förbesvarad så att övriga
+    // tester inte krockar. e2e/cookie-consent.spec.ts nollställer detta.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:3000',
+          localStorage: [{ name: 'tkl-cookie-consent', value: 'declined' }],
+        },
+      ],
+    },
   },
 
   projects: [

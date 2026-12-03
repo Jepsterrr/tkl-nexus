@@ -2,16 +2,16 @@
  * Central på/av-knapp för all analytik.
  *
  * false = ingen PostHog-init, ingen cookie-banner, alla capture() är no-ops.
- * Sätt till true först när DPA är signerat med PostHog — init-blocket i
- * instrumentation-client.ts läser samma flagga, så hela kedjan slås på
- * från en enda punkt.
+ * init-blocket i instrumentation-client.ts läser samma flagga, så hela
+ * kedjan slås på/av från en enda punkt. PostHog skickar inget förrän
+ * besökaren accepterat i cookie-bannern (opt_out_capturing_by_default).
  *
  * posthog-js importeras dynamiskt — biblioteket (~180 kB) hamnar aldrig i
  * root-bundlen när flaggan är av. Behåll det mönstret: ingen statisk
  * `import posthog from 'posthog-js'` utanför denna fil och
  * instrumentation-client.ts.
  */
-export const ANALYTICS_ENABLED = false;
+export const ANALYTICS_ENABLED = true;
 
 /**
  * Enda vägen att skicka events. No-op när analytiken är avstängd,

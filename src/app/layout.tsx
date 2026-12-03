@@ -11,7 +11,6 @@ import { ScrollProvider } from '@/components/providers/ScrollProvider';
 import { ScrollContainer } from '@/components/providers/ScrollContainer';
 import { ScrollResetter } from '@/components/providers/ScrollResetter';
 import { GlobalBanner } from '@/components/layout/GlobalBanner';
-import { PHProvider } from '@/components/providers/PostHogProvider';
 import { CookieConsent } from '@/components/ui/CookieConsent';
 import { NavbarStateProvider } from '@/components/providers/NavbarStateProvider';
 import { toJsonLd } from '@/lib/json-ld';
@@ -128,40 +127,38 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(websiteSchema) }} />
       </head>
       <body className="antialiased bg-cosmic-bg overflow-x-hidden">
-        <PHProvider>
-          <LanguageProvider>
-            <HtmlLangSync />
-            <SettingsProvider>
-              <ThemeProvider>
-                <NavbarStateProvider>
-                  <ScrollProvider>
-                    <ScrollResetter />
-                    {/* Skip-länken måste vara första tabbstoppet — före banner
-                        och cookie-dialog. lang="sv": texten är alltid svensk
-                        även när html lang byts till en (server component). */}
-                    <a href="#main-content" className="skip-nav" lang="sv">
-                      Hoppa till innehåll
-                    </a>
-                    <GlobalBanner />
-                    <Navbar />
-                    <ScrollContainer>
-                      {/* overflow-x: clip (inte hidden) — hidden gör <main> till scrollcontainer
-                          och bryter position: sticky i sidinnehållet (t.ex. filterpanelen på /career).
-                          hidden ligger kvar som fallback för webbläsare utan clip. */}
-                      <main id="main-content" className="relative overflow-x-hidden supports-[overflow:clip]:overflow-x-clip">
-                        {children}
-                      </main>
-                      <Footer />
-                    </ScrollContainer>
-                    {/* Visuellt fixerad i botten — sist i DOM så tabbordningen
-                        matchar den visuella ordningen. */}
-                    <CookieConsent />
-                  </ScrollProvider>
-                </NavbarStateProvider>
-              </ThemeProvider>
-            </SettingsProvider>
-          </LanguageProvider>
-        </PHProvider>
+        <LanguageProvider>
+          <HtmlLangSync />
+          <SettingsProvider>
+            <ThemeProvider>
+              <NavbarStateProvider>
+                <ScrollProvider>
+                  <ScrollResetter />
+                  {/* Skip-länken måste vara första tabbstoppet — före banner
+                      och cookie-dialog. lang="sv": texten är alltid svensk
+                      även när html lang byts till en (server component). */}
+                  <a href="#main-content" className="skip-nav" lang="sv">
+                    Hoppa till innehåll
+                  </a>
+                  <GlobalBanner />
+                  <Navbar />
+                  <ScrollContainer>
+                    {/* overflow-x: clip (inte hidden) — hidden gör <main> till scrollcontainer
+                        och bryter position: sticky i sidinnehållet (t.ex. filterpanelen på /career).
+                        hidden ligger kvar som fallback för webbläsare utan clip. */}
+                    <main id="main-content" className="relative overflow-x-hidden supports-[overflow:clip]:overflow-x-clip">
+                      {children}
+                    </main>
+                    <Footer />
+                  </ScrollContainer>
+                  {/* Visuellt fixerad i botten — sist i DOM så tabbordningen
+                      matchar den visuella ordningen. */}
+                  <CookieConsent />
+                </ScrollProvider>
+              </NavbarStateProvider>
+            </ThemeProvider>
+          </SettingsProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

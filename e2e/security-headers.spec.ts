@@ -29,19 +29,4 @@ test.describe('Security headers (next start-spegling av firebase.json)', () => {
     expect(csp).toContain('https://tkl-cloudinary-delete.tklnexus.workers.dev');
     expect(csp).not.toContain('*.workers.dev');
   });
-
-  test('inga posthog-scripts laddas när analytics är avstängd', async ({ page }) => {
-    const posthogRequests: string[] = [];
-    page.on('request', (req) => {
-      if (req.url().includes('posthog')) posthogRequests.push(req.url());
-    });
-    await page.goto('/');
-    // networkidle fungerar inte (Firestore long-polling) — ge sidan tid att ladda allt JS
-    await expect(page.locator('h1:visible').first()).toBeVisible();
-    await page.waitForTimeout(4000);
-    expect(posthogRequests, 'ANALYTICS_ENABLED=false → noll posthog-trafik').toEqual([]);
-
-    // Cookie-bannern ska inte heller visas — det finns inget att samtycka till
-    await expect(page.getByRole('dialog', { name: /cookie|kakor/i })).toHaveCount(0);
-  });
 });

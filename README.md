@@ -142,7 +142,7 @@ Regler som **alltid** gäller:
 
 ### Providers (root-layouten)
 
-`PHProvider` → `LanguageProvider` → `SettingsProvider` → `ThemeProvider` → `NavbarStateProvider` → `ScrollProvider` → sidinnehåll. Globala inställningar (statistik, kontakt, banner, hero-bilder m.m.) läses via `useSettings()`; språk via `useLanguage()`.
+`LanguageProvider` → `SettingsProvider` → `ThemeProvider` → `NavbarStateProvider` → `ScrollProvider` → sidinnehåll. Globala inställningar (statistik, kontakt, banner, hero-bilder m.m.) läses via `useSettings()`; språk via `useLanguage()`.
 
 **Obs — inner-scroll:** `body` scrollar aldrig. All scroll sker i en container-div (`ScrollContainer.tsx`). Alla Framer Motion `useScroll` måste därför ange `container: useScrollContainer()`.
 
@@ -241,9 +241,9 @@ Checklista vid ny publik rutt: canonical + `openGraph.url` i `page.tsx`, Breadcr
 
 ## Analytics och GDPR
 
-PostHog (EU-hostat) är integrerat men **avstängt** (`ANALYTICS_ENABLED=false` i `src/lib/analytics.ts`) i väntan på signerat DPA med PostHog. Flaggan styr init, cookie-bannern och gör all `capture()` till no-ops. Init-koden i `instrumentation-client.ts` är dessutom utkommenterad — när DPA:t är signerat: kommentera in den och sätt flaggan till `true`.
+PostHog (EU-hostat) är **påslaget** (`ANALYTICS_ENABLED=true` i `src/lib/analytics.ts`). Flaggan styr init i `instrumentation-client.ts`, cookie-bannern och alla `capture()`-anrop; `false` gör allt till no-ops. Init kräver `NEXT_PUBLIC_POSTHOG_KEY` (GitHub-secret för deploy) — utan nyckel initieras PostHog inte.
 
-När det aktiveras: samtycke krävs innan något lagras (opt-out per default, memory-persistens tills besökaren accepterar cookie-bannern). Känsliga formulärfält markeras med `data-ph-no-capture`. All tracking går via `capture()` i `src/lib/analytics.ts` — aldrig `posthog.capture` direkt, och aldrig statisk import av `posthog-js` utanför den filen.
+Samtycke krävs innan något lagras (opt-out per default, memory-persistens tills besökaren accepterar cookie-bannern). Känsliga formulärfält markeras med `data-ph-no-capture`. All tracking går via `capture()` i `src/lib/analytics.ts` — aldrig `posthog.capture` direkt, och aldrig statisk import av `posthog-js` utanför den filen.
 
 ## Konton och tjänster du behöver åtkomst till
 

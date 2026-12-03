@@ -1,13 +1,12 @@
 import { ANALYTICS_ENABLED } from './src/lib/analytics';
 
-// ANALYTIK INAKTIVERAD tills DPA signerats med PostHog.
-// Återaktivering = sätt ANALYTICS_ENABLED till true i src/lib/analytics.ts —
-// samma flagga styr init här, cookie-bannern och alla capture()-anrop.
-// posthog-js importeras dynamiskt så biblioteket aldrig hamnar i bundlen
-// när flaggan är av.
-if (ANALYTICS_ENABLED) {
+// ANALYTICS_ENABLED styr init här, cookie-bannern och alla capture()-anrop.
+// posthog-js importeras dynamiskt så biblioteket aldrig hamnar i bundlen när
+// flaggan är av. Utan nyckel (t.ex. E2E i CI) initieras PostHog inte alls.
+const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+if (ANALYTICS_ENABLED && POSTHOG_KEY) {
   void import('posthog-js').then(({ default: posthog }) => {
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
+    posthog.init(POSTHOG_KEY, {
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com',
       ui_host: 'https://eu.posthog.com',
       defaults: '2026-01-30',
