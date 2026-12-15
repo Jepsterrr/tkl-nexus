@@ -64,16 +64,25 @@ test('toggeln döljer bannern när valet görs där', async ({ page }) => {
   expect(await consent(page)).toBe('accepted');
 });
 
+const POSTHOG_HOSTS = /posthog\.com|tkl-nx\.tklnexus\.workers\.dev/;
+
 test('ingen analysdata skickas och inga ph_-cookies sätts före samtycke', async ({ page, context }) => {
   // Utan nyckel initieras PostHog aldrig och testet blir trivialt grönt (CI sätter en dummy)
   test.skip(!process.env.NEXT_PUBLIC_POSTHOG_KEY, 'NEXT_PUBLIC_POSTHOG_KEY saknas — PostHog laddas inte');
   // Skicka aldrig något till riktiga PostHog från tester
-  await page.route(/posthog\.com/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+  // Både direkt-hosten och proxyn (workers/nx-proxy) — beroende på NEXT_PUBLIC_POSTHOG_HOST i bygget
+  await page.route(POSTHOG_HOSTS, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+  // PostHog släpper events från automatiserade webbläsare (navigator.webdriver,
+  // HeadlessChrome i userAgentData) — utan detta kan den positiva kontrollen aldrig gå igenom
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined });
+  });
   const captures: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
     // PostHogs ingest-endpoints (events, batch, session recording)
-    if (url.hostname.includes('posthog') && /^\/(e|batch|s|i\/v0\/e)\b/.test(url.pathname)) {
+    if (POSTHOG_HOSTS.test(url.hostname) && /^\/(e|batch|s|i\/v0\/e)\b/.test(url.pathname)) {
       captures.push(req.url());
     }
   });

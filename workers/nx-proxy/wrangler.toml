@@ -1,0 +1,10 @@
+# Neutralt namn — "posthog"/"analytics" i hostnamnet hamnar på blocklistor
+name = "tkl-nx"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+# Preview-URL:er av — CSP tillåter bara den exakta produktions-URL:en
+preview_urls = false
+# PostHogs värdar ligger själva bakom Cloudflare — utan flaggan routas
+# subrequests internt och svarar "error code: 1042"
+compatibility_flags = ["global_fetch_strictly_public"]

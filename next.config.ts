@@ -12,7 +12,9 @@ import type { NextConfig } from "next";
 //  - Google Fonts (fonts.googleapis.com, fonts.gstatic.com)
 //  - LUDD Events API
 //  - Cloudinary (upload) + Cloudflare Worker (signerad delete)
-//  - PostHog EU (script, API, inbäddad dashboard i admin)
+//  - PostHog EU (script, API, inbäddad dashboard i admin) — via
+//    reverse proxy (workers/nx-proxy, Cloudflare Worker) så adblockers inte
+//    blockerar på domännamn. eu*.posthog.com ligger kvar som reserv.
 //  - Egna tillgångar (self)
 // ---------------------------------------------------------------------------
 // React kräver eval() ENBART i dev-läge (callstack-rekonstruktion i devtools) —
@@ -23,7 +25,7 @@ const isDev = process.env.NODE_ENV === "development";
 const CSP = [
   "default-src 'self'",
   // Scripts: egna + Next.js inline hattar (unsafe-inline behövs för Next.js hydration)
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://eu-assets.i.posthog.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://tkl-nx.tklnexus.workers.dev https://eu-assets.i.posthog.com`,
   // Styles: egna + Google Fonts CDN
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // Fonter: Google Fonts statiska tillgångar
@@ -39,6 +41,7 @@ const CSP = [
     "https://events.ludd.ltu.se",
     "https://api.cloudinary.com",
     "https://tkl-cloudinary-delete.tklnexus.workers.dev",
+    "https://tkl-nx.tklnexus.workers.dev",
     "https://eu.i.posthog.com",
     "https://eu-assets.i.posthog.com",
   ].join(" "),

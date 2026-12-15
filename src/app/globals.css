@@ -444,6 +444,8 @@
 }
 
 .scroll-container {
+  /* useScroll({ container }) räknar offset fel mot en static container */
+  position: relative;
   height: 100svh;
   overflow-y: auto;
   overflow-x: hidden;
