@@ -58,6 +58,10 @@ jobs:
         run: npm ci
 
       - name: Firestore-regeltester
+        # firebase.json har Next.js-hosting — CLI:t vägrar läsa den utan experimentet,
+        # även när bara Firestore-emulatorn startas
+        env:
+          FIREBASE_CLI_EXPERIMENTS: webframeworks
         run: npm run test:rules
 
   e2e:
