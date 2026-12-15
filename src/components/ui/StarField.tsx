@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
 interface Star {
@@ -17,10 +18,8 @@ export function StarField() {
   const starsRef = useRef<Star[]>([]);
   const rafRef = useRef<number>(0);
   const { resolved } = useTheme();
-  const prefersReducedMotion =
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
+  // Reaktiv — ändrad OS-inställning startar/stoppar loopen direkt
+  const prefersReducedMotion = useReducedMotion() ?? false;
 
   useEffect(() => {
     // Canvasen är dold i light mode (light:hidden) — kör ingen rAF-loop i onödan
@@ -32,14 +31,21 @@ export function StarField() {
     if (!ctx) return;
 
     const COUNT = 160;
+    // Ritytan i CSS-pixlar — bitmappen skalas med DPR så stjärnorna blir runda och skarpa
+    let w = 0;
+    let h = 0;
 
     const regenerate = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      // Re-generate stars proportionally on resize
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = r.width;
+      h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       starsRef.current = Array.from({ length: COUNT }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
+        x: Math.random() * w,
+        y: Math.random() * h,
         radius: Math.random() * 1.2 + 0.2,
         opacity: Math.random() * 0.6 + 0.1,
         speed: Math.random() * 0.4 + 0.05,
@@ -48,7 +54,7 @@ export function StarField() {
     };
 
     const drawStatic = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, w, h);
       starsRef.current.forEach((s) => {
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
@@ -68,14 +74,17 @@ export function StarField() {
     };
 
     regenerate();
-    window.addEventListener('resize', onResize);
+    // Följer heroelementets storlek (inte fönstret) — första callbacken hoppas över
+    let first = true;
+    const ro = new ResizeObserver(() => { if (first) { first = false; return; } onResize(); });
+    ro.observe(canvas);
 
     if (prefersReducedMotion) {
       // Render once, no animation
       drawStatic();
       return () => {
         clearTimeout(resizeTimer);
-        window.removeEventListener('resize', onResize);
+        ro.disconnect();
       };
     }
 
@@ -83,7 +92,7 @@ export function StarField() {
     let visible = true;
 
     const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, w, h);
       t += 0.005;
       starsRef.current.forEach((s) => {
         const alpha = s.opacity * (0.6 + 0.4 * Math.sin(t * s.speed + s.twinkleOffset));
@@ -113,7 +122,7 @@ export function StarField() {
     return () => {
       cancelAnimationFrame(rafRef.current);
       clearTimeout(resizeTimer);
-      window.removeEventListener('resize', onResize);
+      ro.disconnect();
       io.disconnect();
     };
   }, [prefersReducedMotion, resolved]);

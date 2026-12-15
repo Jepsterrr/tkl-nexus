@@ -19,6 +19,7 @@ import {
   Shield,
   ArrowRight,
 } from 'lucide-react';
+import { withFetchTimeout } from '@/lib/fetch-timeout';
 import { db } from '@/lib/firebase';
 
 // Types
@@ -41,9 +42,9 @@ interface DashData {
   deals:         StatData;
   opportunities: StatData;
   admins:        StatData;
-  recentEvents:        RecentItem[] | null;
-  recentDeals:         RecentItem[] | null;
-  recentOpportunities: RecentItem[] | null;
+  recentEvents:        RecentItem[] | null | 'error';
+  recentDeals:         RecentItem[] | null | 'error';
+  recentOpportunities: RecentItem[] | null | 'error';
 }
 
 const INITIAL: DashData = {
@@ -57,15 +58,6 @@ const INITIAL: DashData = {
 };
 
 // Helpers
-
-const FETCH_TIMEOUT_MS = 6000;
-
-function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), FETCH_TIMEOUT_MS)),
-  ]);
-}
 
 function formatDate(ts: unknown): string {
   if (ts instanceof Timestamp) return ts.toDate().toISOString().slice(0, 10);
@@ -83,16 +75,16 @@ async function fetchStat(
 ): Promise<StatData> {
   try {
     const col = collection(db, collectionName);
-    const totalSnap = await getCountFromServer(col);
+    const totalSnap = await withFetchTimeout(getCountFromServer(col));
     const total = totalSnap.data().count;
 
     if (!hasPublished) {
       return { published: total, total, error: false };
     }
 
-    const publishedSnap = await getCountFromServer(
+    const publishedSnap = await withFetchTimeout(getCountFromServer(
       query(col, where('published', '==', true)),
-    );
+    ));
     return { published: publishedSnap.data().count, total, error: false };
   } catch {
     return { published: null, total: null, error: true };
@@ -102,15 +94,15 @@ async function fetchStat(
 async function fetchRecent(
   collectionName: string,
   titleField: string,
-): Promise<RecentItem[]> {
+): Promise<RecentItem[] | 'error'> {
   try {
-    const snap = await getDocs(
+    const snap = await withFetchTimeout(getDocs(
       query(
         collection(db, collectionName),
         orderBy('createdAt', 'desc'),
         limit(3),
       ),
-    );
+    ));
     return snap.docs.map((doc) => {
       const data = doc.data();
       return {
@@ -121,7 +113,8 @@ async function fetchRecent(
       };
     });
   } catch {
-    return [];
+    // Fel ska inte se ut som en tom kollektion
+    return 'error';
   }
 }
 
@@ -194,7 +187,7 @@ function RecentCol({
 }: {
   label: string;
   icon: React.ElementType;
-  items: RecentItem[] | null;
+  items: RecentItem[] | null | 'error';
 }) {
   return (
     <div className="bg-[oklch(15%_0.012_265)] border border-[oklch(22%_0.015_265)] rounded-md overflow-hidden">
@@ -212,6 +205,8 @@ function RecentCol({
             </div>
           ))}
         </>
+      ) : items === 'error' ? (
+        <div role="alert" className="px-5 py-5 text-[0.8125rem] text-red-400">Kunde inte hämta.</div>
       ) : items.length === 0 ? (
         <div className="px-5 py-5 text-[0.8125rem] text-[oklch(40%_0.01_265)]">Inga poster ännu.</div>
       ) : (
@@ -250,13 +245,13 @@ export function DashboardContent() {
     async function load() {
       const errStat: StatData = { published: null, total: null, error: true };
       const results = await Promise.allSettled([
-        withTimeout(fetchStat('events', true), errStat),
-        withTimeout(fetchStat('deals', true), errStat),
-        withTimeout(fetchStat('career', true), errStat),
-        withTimeout(fetchStat('admins', false), errStat),
-        withTimeout(fetchRecent('events', 'title'), []),
-        withTimeout(fetchRecent('deals', 'title'), []),
-        withTimeout(fetchRecent('career', 'title'), []),
+        fetchStat('events', true),
+        fetchStat('deals', true),
+        fetchStat('career', true),
+        fetchStat('admins', false),
+        fetchRecent('events', 'title'),
+        fetchRecent('deals', 'title'),
+        fetchRecent('career', 'title'),
       ]);
 
       const [events, deals, opportunities, admins, recentEvents, recentDeals, recentOpportunities] =
@@ -269,9 +264,9 @@ export function DashboardContent() {
         deals: deals.status === 'fulfilled' ? deals.value : errStat,
         opportunities: opportunities.status === 'fulfilled' ? opportunities.value : errStat,
         admins: admins.status === 'fulfilled' ? admins.value : errStat,
-        recentEvents: recentEvents.status === 'fulfilled' ? recentEvents.value : [],
-        recentDeals: recentDeals.status === 'fulfilled' ? recentDeals.value : [],
-        recentOpportunities: recentOpportunities.status === 'fulfilled' ? recentOpportunities.value : [],
+        recentEvents: recentEvents.status === 'fulfilled' ? recentEvents.value : 'error',
+        recentDeals: recentDeals.status === 'fulfilled' ? recentDeals.value : 'error',
+        recentOpportunities: recentOpportunities.status === 'fulfilled' ? recentOpportunities.value : 'error',
       });
     }
 

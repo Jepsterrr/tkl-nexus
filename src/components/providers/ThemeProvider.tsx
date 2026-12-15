@@ -19,11 +19,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Read localStorage once on mount — batched with setMounted so class-effect
   // never fires with the wrong default value.
   useEffect(() => {
-    const stored = localStorage.getItem('tkl-theme') as Theme | null;
+    // localStorage kastar när webbplatsdata är blockerad — temat ska ändå fungera
+    let stored: Theme | null = null;
+    try { stored = localStorage.getItem('tkl-theme') as Theme | null; } catch {}
     if (stored && ['dark', 'light', 'system'].includes(stored)) {
       setThemeState(stored);
     }
     setMounted(true);
+
+    // Håll andra öppna flikar i synk när temat byts
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'tkl-theme' && e.newValue && ['dark', 'light', 'system'].includes(e.newValue)) {
+        setThemeState(e.newValue as Theme);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   // Apply class only after localStorage has been read (mounted = true).
@@ -44,7 +55,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
 
     apply();
-    localStorage.setItem('tkl-theme', theme);
+    try { localStorage.setItem('tkl-theme', theme); } catch {}
 
     // I system-läge: följ med när OS byter tema mitt i sessionen
     if (theme === 'system') {

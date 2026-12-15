@@ -40,7 +40,10 @@ export async function getAllEventTypes(): Promise<TKLEventType[]> {
 
 export async function createEventType(data: EventTypeFormData): Promise<string> {
   const validated = EventTypeFormSchema.parse(data);
-  const docRef = await addDoc(ITEMS_REF(), validated);
+  // Sist i listan — reorder skriver (index+1)*10, så order 0 skulle hoppa till toppen
+  const existing = await getAllEventTypes();
+  const order = existing.reduce((max, t) => Math.max(max, t.order), 0) + 10;
+  const docRef = await addDoc(ITEMS_REF(), { ...validated, order });
   bump();
   return docRef.id;
 }

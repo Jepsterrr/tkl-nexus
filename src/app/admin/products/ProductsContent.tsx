@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -22,6 +22,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import { getAllProducts, deleteProduct, toggleProductPublished, reorderProducts } from '@/lib/services/products';
 import type { TKLProduct } from '@/lib/schemas/product';
+import { ConfirmDialog } from '@/components/admin/shared/ConfirmDialog';
 
 const CATEGORY_LABELS: Record<TKLProduct['category'], string> = {
   activities: 'Aktiviteter & Event',
@@ -168,16 +169,19 @@ export function ProductsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
+  const loadedOnce = useRef(false);
   const [toggling, setToggling] = useState<Record<string, boolean>>({});
   const [deleteTarget, setDeleteTarget] = useState<TKLProduct | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    // Skelettet bara vid första laddningen — fokus-refetch ska inte tappa scroll/fokus
+    if (!loadedOnce.current) setLoading(true);
     setError(false);
     getAllProducts()
-      .then((data) => { if (!cancelled) { setItems(data); setLoading(false); } })
+      .then((data) => { if (!cancelled) { loadedOnce.current = true; setItems(data); setLoading(false); } })
       .catch(() => { if (!cancelled) { setError(true); setLoading(false); } });
     return () => { cancelled = true; };
   }, [fetchKey]);
@@ -189,10 +193,13 @@ export function ProductsContent() {
   }, []);
 
   const handleToggle = useCallback(async (item: TKLProduct) => {
+    setActionError(null);
     setToggling((t) => ({ ...t, [item.id]: true }));
     try {
       await toggleProductPublished(item.id);
       setItems((all) => all.map((p) => (p.id === item.id ? { ...p, published: !p.published } : p)));
+    } catch {
+      setActionError('Kunde inte ändra publiceringsstatus. Försök igen.');
     } finally {
       setToggling((t) => ({ ...t, [item.id]: false }));
     }
@@ -200,11 +207,15 @@ export function ProductsContent() {
 
   const handleDelete = useCallback(async () => {
     if (!deleteTarget) return;
+    setActionError(null);
     setDeleting(true);
     try {
       await deleteProduct(deleteTarget.id);
       setItems((all) => all.filter((p) => p.id !== deleteTarget.id));
       setDeleteTarget(null);
+    } catch {
+      setDeleteTarget(null);
+      setActionError('Kunde inte ta bort produkten. Försök igen.');
     } finally {
       setDeleting(false);
     }
@@ -212,11 +223,11 @@ export function ProductsContent() {
 
   const handleReorder = useCallback(
     (category: TKLProduct['category'], reordered: TKLProduct[]) => {
-      setItems((prev) => {
-        const others = prev.filter((p) => p.category !== category);
-        const updated = [...others, ...reordered];
-        void reorderProducts(reordered.map((p) => p.id));
-        return updated;
+      // Updatern ska vara ren (StrictMode kör den två gånger) — skrivningen ligger utanför
+      setItems((prev) => [...prev.filter((p) => p.category !== category), ...reordered]);
+      reorderProducts(reordered.map((p) => p.id)).catch(() => {
+        setActionError('Kunde inte spara ordningen. Försök igen.');
+        setFetchKey((k) => k + 1);
       });
     },
     []
@@ -233,6 +244,10 @@ export function ProductsContent() {
           + Ny produkt
         </Link>
       </div>
+
+      {actionError && (
+        <p className="text-xs text-[oklch(65%_0.2_25)]" role="alert">{actionError}</p>
+      )}
 
       {loading && <p className="text-sm text-[oklch(55%_0.02_265)]">Laddar…</p>}
       {error && (
@@ -283,30 +298,14 @@ export function ProductsContent() {
         </div>
       )}
 
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-[oklch(12%_0.01_265)] border border-[oklch(25%_0.015_265)] rounded-2xl p-6 max-w-sm w-full mx-4 space-y-4">
-            <p className="text-sm text-[oklch(88%_0.01_265)]">
-              Ta bort <strong>{deleteTarget.name}</strong>? Åtgärden kan inte ångras.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
-              >
-                {deleting ? 'Tar bort…' : 'Ta bort'}
-              </button>
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-lg text-sm font-semibold text-[oklch(65%_0.02_265)] hover:text-[oklch(80%_0.01_265)] transition-colors"
-              >
-                Avbryt
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Ta bort produkt?"
+        description={deleteTarget ? `"${deleteTarget.name}" tas bort permanent och kan inte återställas.` : ''}
+        confirmLabel={deleting ? 'Tar bort…' : 'Ta bort'}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

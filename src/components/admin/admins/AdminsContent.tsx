@@ -113,6 +113,8 @@ export function AdminsContent() {
       setDeleteTarget(null);
       setFetchKey((k) => k + 1);
     } catch {
+      // Stäng dialogen så felet (som renderas på sidan) faktiskt syns
+      setDeleteTarget(null);
       setDeleteError('Kunde inte ta bort. Försök igen.');
     } finally {
       setDeleting(false);

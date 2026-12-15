@@ -36,7 +36,7 @@ export function DealsContent() {
 
   const [allDeals, setAllDeals] = useState<TKLDeal[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
   // Init alltid 'icon' och läs localStorage i en effect — en initializer som
   // läser localStorage ger hydration-mismatch (servern prerendrar 'icon').
@@ -85,8 +85,11 @@ export function DealsContent() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     if (!id) return;
-    void import('@/lib/services/deals').then((m) => m.getDealById(id)).then((d) => { if (d) setSelectedDeal(d); });
-  }, []); // kör bara vid mount
+    // Användaren kan ha öppnat en annan deal medan direktlänken laddades — skriv inte över den
+    void import('@/lib/services/deals').then((m) => m.getDealById(id))
+      .then((d) => { if (d) setSelectedDeal((cur) => cur ?? d); else clearId(); })
+      .catch(() => clearId());
+  }, [clearId]); // clearId är stabil — kör i praktiken bara vid mount
 
   // Browser back/forward
   useEffect(() => {
@@ -106,7 +109,7 @@ export function DealsContent() {
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
-    setError(null);
+    setError(false);
 
     import('@/lib/services/deals')
       .then((m) => m.getPublishedDeals())
@@ -119,7 +122,7 @@ export function DealsContent() {
       .catch((err) => {
         if (isMounted) {
           console.error('[DealsContent]', err);
-          setError(deals.error);
+          setError(true);
           setLoading(false);
         }
       });
@@ -127,7 +130,7 @@ export function DealsContent() {
     return () => {
       isMounted = false;
     };
-  }, [deals, fetchKey]);
+  }, [fetchKey]);
 
   return (
     <>
@@ -327,7 +330,7 @@ export function DealsContent() {
           {error && !loading && (
             <div className="flex justify-center py-16" role="alert">
               <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center max-w-md flex flex-col items-center gap-4">
-                <p className="text-red-400 light:text-red-700 font-medium">{error}</p>
+                <p className="text-red-400 light:text-red-700 font-medium">{deals.error}</p>
                 <button
                   onClick={() => setFetchKey((k) => k + 1)}
                   className="px-5 py-2 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:scale-105 active:scale-95"

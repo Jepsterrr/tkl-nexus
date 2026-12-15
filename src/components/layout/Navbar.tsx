@@ -26,6 +26,7 @@ export function Navbar() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
 
   function handleMouseEnter(href: string) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -78,6 +79,8 @@ export function Navbar() {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSettingsOpen(false);
+        // Menyn avmonteras — lämna tillbaka fokus till hamburgaren i stället för <body>
+        if (mobileOpen) hamburgerRef.current?.focus();
         setMobileOpen(false);
       }
     };
@@ -184,6 +187,7 @@ export function Navbar() {
                   >
                     <Link
                       href={href}
+                      aria-current={pathname === href ? 'page' : isActive ? 'true' : undefined}
                       aria-haspopup={children ? 'true' : undefined}
                       aria-expanded={children ? isOpen : undefined}
                       className={`relative px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-colors duration-200 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] ${
@@ -390,6 +394,7 @@ export function Navbar() {
 
             {/* Mobile hamburger */}
             <button
+              ref={hamburgerRef}
               onClick={() => setMobileOpen((v) => !v)}
               className="lg:hidden p-2 nav-text rounded-xl hover:bg-white/10 light:hover:bg-black/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613]"
               aria-expanded={mobileOpen}
@@ -417,13 +422,19 @@ export function Navbar() {
         {mobileOpen && (
           <motion.div
             id="mobile-menu"
+            // Disclosure-mönstret: stäng när fokus tabbas ut ur menyn (annars hamnar
+            // fokus på sidinnehåll som ligger dolt bakom den fixerade panelen)
+            onBlur={(e) => {
+              const next = e.relatedTarget as Node | null;
+              if (next && !e.currentTarget.contains(next) && !hamburgerRef.current?.contains(next)) setMobileOpen(false);
+            }}
             initial={{ opacity: 0, y: -12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.97 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className="fixed top-22 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-sm lg:hidden"
           >
-            <div className="rounded-2xl border border-white/10 dark:border-white/10 light:border-black/10 backdrop-blur-2xl dark:bg-[#0a0118]/85 light:bg-white/92">
+            <div className="max-h-[calc(100svh-6.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 dark:border-white/10 light:border-black/10 backdrop-blur-2xl dark:bg-[#0a0118]/85 light:bg-white/92">
               <nav className="relative p-3 space-y-1" aria-label={t.nav.mobileNav}>
                 {NAV_LINKS.map(({ href, label, Icon, children }) => {
                   const isActive = pathname === href || (href !== '/' && pathname.startsWith(href));
@@ -433,6 +444,7 @@ export function Navbar() {
                       <div className="flex items-center gap-1">
                         <Link
                           href={href}
+                          aria-current={pathname === href ? 'page' : isActive ? 'true' : undefined}
                           onClick={() => setMobileOpen(false)}
                           className={`flex-1 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                             isActive
@@ -448,7 +460,7 @@ export function Navbar() {
                             onClick={() => setMobileExpanded(isExpanded ? null : href)}
                             aria-expanded={isExpanded}
                             aria-label={isExpanded ? t.nav.hideSubmenu : t.nav.showSubmenu}
-                            className="p-2.5 rounded-xl nav-text-muted hover:nav-text hover:bg-white/5 light:hover:bg-black/5 transition-all duration-200"
+                            className="min-h-11 min-w-11 flex items-center justify-center rounded-xl nav-text-muted hover:nav-text hover:bg-white/5 light:hover:bg-black/5 transition-all duration-200"
                           >
                             <motion.span
                               animate={{ rotate: isExpanded ? 180 : 0 }}
@@ -477,10 +489,11 @@ export function Navbar() {
                                   <Link
                                     key={child.href}
                                     href={child.href}
+                                    aria-current={childActive ? 'page' : undefined}
                                     onClick={() => setMobileOpen(false)}
-                                    className={`flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-medium transition-all duration-200 ${
+                                    className={`flex items-center gap-2.5 px-4 py-2 min-h-11 rounded-xl text-xs font-medium transition-all duration-200 ${
                                       childActive
-                                        ? 'nav-text bg-white/8'
+                                        ? 'nav-text bg-white/8 light:bg-black/8'
                                         : 'nav-text-muted hover:nav-text hover:bg-white/5 light:hover:bg-black/5'
                                     }`}
                                   >

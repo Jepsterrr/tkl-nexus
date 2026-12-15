@@ -53,7 +53,10 @@ function makeSettingsIO<S extends z.ZodTypeAny>(docId: string, schema: S) {
       if (!r.success) {
         if (process.env.NODE_ENV === 'development')
           console.warn(`[settings:${docId}] Parse-fel:`, r.error.flatten());
-        return null;
+        // Kasta i stället för null: adminformulären skulle annars visa tomma fält,
+        // och Spara raderar då hela dokumentet (undefinedToDeleteField). Publikt
+        // fångas felet av Promise.allSettled i SettingsProvider.
+        throw new Error(`settings/${docId} matchar inte schemat`);
       }
       return r.data;
     },

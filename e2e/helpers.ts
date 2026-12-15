@@ -15,6 +15,14 @@ export async function waitForAppReady(page: Page, settleMs = 2000): Promise<void
 }
 
 /**
+ * Datadrivna tester: vänta på att Firestore-data dyker upp i stället för en
+ * engångskontroll efter fast sömn — långsam CI ska ge väntan, inte en tyst skip.
+ */
+export async function hasData(locator: Locator, timeout = 15_000): Promise<boolean> {
+  return locator.first().waitFor({ state: 'visible', timeout }).then(() => true, () => false);
+}
+
+/**
  * Testernas gemensamma "nu" — styr både fixturedatum (Node) och appens klocka
  * (webbläsaren, via `installTestClock`) så datumberoende tester blir deterministiska.
  *

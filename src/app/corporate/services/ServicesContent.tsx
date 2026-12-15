@@ -36,19 +36,18 @@ export function ServicesContent() {
 
   const [products, setProducts] = useState<TKLProduct[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setError(null);
+    setError(false);
     import('@/lib/services/products')
       .then((m) => m.getProducts())
       .then((data) => { if (!cancelled) { setProducts(data); setLoading(false); } })
-      .catch(() => { if (!cancelled) { setError(s.error); setLoading(false); } });
+      .catch(() => { if (!cancelled) { setError(true); setLoading(false); } });
     return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchKey]);
 
   const grouped = CATEGORY_ORDER.reduce<Record<TKLProduct['category'], TKLProduct[]>>(
@@ -139,7 +138,7 @@ export function ServicesContent() {
           {error && !loading && (
             <div className="flex justify-center py-16">
               <div className="text-center" role="alert">
-                <p className="hero-text-muted mb-4">{error}</p>
+                <p className="hero-text-muted mb-4">{s.error}</p>
                 <button
                   onClick={() => setFetchKey((k) => k + 1)}
                   className="px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-95"

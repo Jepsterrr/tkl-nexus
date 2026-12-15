@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/shared/ConfirmDialog';
 import { AdminRowActions } from '@/components/admin/shared/AdminRowActions';
 import { adminRowCls, expiredBadgeCls } from '@/components/admin/shared/formStyles';
 import { getAllEvents, deleteEvent, togglePublished } from '@/lib/services/events';
+import { startOfTodayStockholmIso } from '@/lib/services/firestore-helpers';
 import type { TKLEvent } from '@/lib/schemas/event';
 
 const SECTION_LABELS: Record<TKLEvent['section'], string> = {
@@ -28,10 +29,11 @@ function getSectionLabel(section: string): string {
 
 type FilterMode = 'all' | 'published' | 'draft' | 'expired';
 
-function isExpired(dateIso: string): boolean {
-  const d = new Date(dateIso);
+// Samma gräns som publika getPublishedEvents (endDate >= idag 00:00) — skicka endDate
+function isExpired(endDateIso: string): boolean {
+  const d = new Date(endDateIso);
   if (isNaN(d.getTime())) return false;
-  return d < new Date();
+  return d < new Date(startOfTodayStockholmIso());
 }
 
 export function EventsContent() {
@@ -39,6 +41,7 @@ export function EventsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
+  const loadedOnce = useRef(false);
   const [filter, setFilter] = useState<FilterMode>('all');
   const [toggling, setToggling] = useState<Record<string, boolean>>({});
   const [toggleError, setToggleError] = useState<string | null>(null);
@@ -48,11 +51,13 @@ export function EventsContent() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    // Skelettet bara vid första laddningen — fokus-refetch ska inte tappa scroll/fokus
+    if (!loadedOnce.current) setLoading(true);
     setError(false);
     getAllEvents()
       .then(data => {
         if (!cancelled) {
+          loadedOnce.current = true;
           setEvents(data);
           setLoading(false);
         }
@@ -105,9 +110,9 @@ export function EventsContent() {
   };
 
   const filtered = events.filter(e => {
-    if (filter === 'published') return e.published && !isExpired(e.date);
-    if (filter === 'draft')     return !e.published && !isExpired(e.date);
-    if (filter === 'expired')   return isExpired(e.date);
+    if (filter === 'published') return e.published && !isExpired(e.endDate);
+    if (filter === 'draft')     return !e.published && !isExpired(e.endDate);
+    if (filter === 'expired')   return isExpired(e.endDate);
     return true;
   });
 
@@ -203,7 +208,10 @@ export function EventsContent() {
         )}
 
         {/* Tom state */}
-        {!loading && !error && filtered.length === 0 && (
+        {!loading && !error && filtered.length === 0 && events.length > 0 && (
+          <p className="py-16 text-center text-sm text-[oklch(50%_0.02_265)]">Inga events matchar filtret.</p>
+        )}
+        {!loading && !error && events.length === 0 && (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <p className="text-sm text-[oklch(50%_0.02_265)]">Inga events ännu.</p>
             <Link
@@ -221,11 +229,11 @@ export function EventsContent() {
             {filtered.map(event => (
               <li
                 key={event.id}
-                className={adminRowCls({ published: event.published, expired: isExpired(event.date) })}
+                className={adminRowCls({ published: event.published, expired: isExpired(event.endDate) })}
               >
                 {/* Datumblock */}
                 <div
-                  className={`w-14 shrink-0 text-center font-mono text-xs leading-tight ${isExpired(event.date) ? 'text-[oklch(45%_0.02_265)]' : 'text-[oklch(50%_0.02_265)]'}`}
+                  className={`w-14 shrink-0 text-center font-mono text-xs leading-tight ${isExpired(event.endDate) ? 'text-[oklch(45%_0.02_265)]' : 'text-[oklch(50%_0.02_265)]'}`}
                   aria-label={`Datum: ${event.date}`}
                 >
                   {formatDate(event.date)}
@@ -234,10 +242,10 @@ export function EventsContent() {
                 {/* Mitten: titel + meta */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className={`font-(family-name:--font-body) font-medium text-sm truncate ${isExpired(event.date) ? 'text-[oklch(55%_0.01_265)]' : 'text-[oklch(88%_0.01_265)]'}`}>
+                    <p className={`font-(family-name:--font-body) font-medium text-sm truncate ${isExpired(event.endDate) ? 'text-[oklch(55%_0.01_265)]' : 'text-[oklch(88%_0.01_265)]'}`}>
                       {event.title}
                     </p>
-                    {isExpired(event.date) && (
+                    {isExpired(event.endDate) && (
                       <span className={expiredBadgeCls}>Utgången</span>
                     )}
                   </div>

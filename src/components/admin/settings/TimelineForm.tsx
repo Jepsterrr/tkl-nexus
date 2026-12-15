@@ -33,7 +33,14 @@ export function TimelineForm({ mode, id: idProp }: TimelineFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (mode !== "edit" || !id) return;
+    if (mode !== "edit") return;
+    if (!id) {
+      // Edit utan ?id (gammalt bokmärke) — annars skelett för evigt
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- engångsutfall av URL
+      setLoadError(true);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     getTimelineItem(id)
       .then((data) => {

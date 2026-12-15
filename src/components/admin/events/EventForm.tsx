@@ -88,7 +88,14 @@ export function EventForm({ mode, initialData }: EventFormProps) {
       const fieldErrors: FormErrors = {};
       for (const err of result.error.issues) {
         const field = err.path[0] as keyof EventFormData;
-        if (field && !fieldErrors[field]) fieldErrors[field] = err.message;
+        if (field && !fieldErrors[field]) {
+          // Admin är svenskspråkig — Zods engelska standardtexter ("Invalid ISO datetime") visas inte
+          fieldErrors[field] =
+            err.code === 'too_small' ? 'Fältet är obligatoriskt'
+            : err.code === 'too_big' ? `Max ${err.maximum} tecken`
+            : field === 'date' || field === 'endDate' ? 'Ange ett giltigt datum och klockslag'
+            : 'Ogiltigt värde';
+        }
       }
       setErrors(fieldErrors);
       // Fokusera första felfältet — annars händer "ingenting" hörbart för
@@ -104,6 +111,13 @@ export function EventForm({ mode, initialData }: EventFormProps) {
       };
       const firstField = (Object.keys(fieldIds) as (keyof EventFormData)[]).find(k => fieldErrors[k]);
       if (firstField) document.getElementById(fieldIds[firstField]!)?.focus();
+      return;
+    }
+
+    // I formuläret, inte som refine i schemat — det skulle bryta EventFormSchema.partial() i updateEvent
+    if (new Date(result.data.endDate) < new Date(result.data.date)) {
+      setErrors({ endDate: 'Slutdatum måste vara efter startdatum' });
+      document.getElementById('ef-end-date')?.focus();
       return;
     }
 

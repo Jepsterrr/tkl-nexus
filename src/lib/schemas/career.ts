@@ -40,27 +40,3 @@ export type TKLCareer = z.infer<typeof CareerSchema>;
 // Admin form schema — utan id och createdAt
 export const CareerFormSchema = CareerSchema.omit({ id: true, createdAt: true });
 export type CareerFormData = z.infer<typeof CareerFormSchema>;
-
-export const FirestoreCareerDocSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  titleEn: z.string().optional(),
-  company: z.string(),
-  type: CareerTypeSchema.default('jobb'),
-  orgType: OrgTypeSchema.optional(),
-  location: z.string().default(''),
-  description: z.string().optional(),
-  descriptionEn: z.string().optional(),
-  requirements: z.string().optional(),
-  requirementsEn: z.string().optional(),
-  studentTask: z.string().optional(),
-  studentTaskEn: z.string().optional(),
-  contactName: z.string().optional(),
-  contactEmail: z.string().optional(),
-  startDate: z.string().optional(),
-  startDateEn: z.string().optional(),
-  deadline: z.string(),
-  applyUrl: z.string().optional(),
-  published: z.boolean().default(false),
-  createdAt: z.string(),
-});

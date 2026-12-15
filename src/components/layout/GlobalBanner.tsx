@@ -13,8 +13,10 @@ export function GlobalBanner() {
   return (
     // role="status" (inte "banner" — det är ett landmärke för sidhuvud).
     // Default-färgen är AA-säker med vit text; admin-valda färger ska vara mörka.
+    // Fixerad under navbaren: i flödet hamnade den under navbaren och sköt
+    // 100svh-scrollcontainern nedanför viewporten (footerns botten onåbar).
     <div
-      className="py-2 text-sm text-center text-white"
+      className="fixed z-40 left-1/2 -translate-x-1/2 top-(--navbar-height) w-max max-w-[calc(100%-2rem)] rounded-full px-4 py-2 text-sm text-center text-white shadow-lg"
       style={{ backgroundColor: banner.color ?? "#1D4ED8" }}
       role="status"
     >

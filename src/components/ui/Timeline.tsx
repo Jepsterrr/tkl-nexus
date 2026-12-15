@@ -27,7 +27,7 @@ export function Timeline({ items }: TimelineProps) {
           const isLeft = i % 2 === 0;
           return (
             <motion.div
-              key={item.year}
+              key={`${item.year}-${i}`}
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}

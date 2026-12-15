@@ -65,6 +65,10 @@ test('toggeln döljer bannern när valet görs där', async ({ page }) => {
 });
 
 test('ingen analysdata skickas och inga ph_-cookies sätts före samtycke', async ({ page, context }) => {
+  // Utan nyckel initieras PostHog aldrig och testet blir trivialt grönt (CI sätter en dummy)
+  test.skip(!process.env.NEXT_PUBLIC_POSTHOG_KEY, 'NEXT_PUBLIC_POSTHOG_KEY saknas — PostHog laddas inte');
+  // Skicka aldrig något till riktiga PostHog från tester
+  await page.route(/posthog\.com/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   const captures: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
@@ -81,6 +85,10 @@ test('ingen analysdata skickas och inga ph_-cookies sätts före samtycke', asyn
   expect(captures, 'inga events före samtycke').toEqual([]);
   const phCookies = (await context.cookies()).filter((c) => c.name.startsWith('ph_'));
   expect(phCookies).toEqual([]);
+
+  // Positiv kontroll: efter Acceptera skickas data — bevisar att PostHog faktiskt var laddat
+  await banner(page).getByRole('button', { name: /^(Acceptera|Accept)$/ }).click();
+  await expect.poll(() => captures.length, { timeout: 15_000 }).toBeGreaterThan(0);
 });
 
 test('bannern visas inte på /admin', async ({ page }) => {

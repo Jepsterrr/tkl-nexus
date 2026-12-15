@@ -132,6 +132,14 @@ function fmtDate(iso) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', dateStyle: 'medium' }).format(new Date(iso));
 }
 
+// Läses ur src/lib/features.ts så flaggan bara finns på ett ställe
+const DEALS_ENABLED = (() => {
+  const m = readFileSync(new URL('../src/lib/features.ts', import.meta.url), 'utf8')
+    .match(/DEALS_ENABLED: boolean = (true|false)/);
+  if (!m) throw new Error('features.ts: DEALS_ENABLED hittades inte');
+  return m[1] === 'true';
+})();
+
 function buildLlmsSection(career, events, deals) {
   const lines = [];
   lines.push('## Aktuella exjobb & jobb', '');
@@ -142,10 +150,13 @@ function buildLlmsSection(career, events, deals) {
   if (events.length) {
     for (const d of events) lines.push(`- ${d.title}${d.location ? ` — ${d.location}` : ''} (${fmtDate(d.date)})`);
   } else lines.push('_Inga kommande events just nu._');
-  lines.push('', '## Aktuella förmåner', '');
-  if (deals.length) {
-    for (const d of deals) lines.push(`- ${d.title} — ${d.company}${d.discount ? ` (${d.discount})` : ''}`);
-  } else lines.push('_Inga aktiva förmåner just nu._');
+  // Deals är dolt (noindex) — exponera dem inte för AI-crawlers heller
+  if (DEALS_ENABLED) {
+    lines.push('', '## Aktuella förmåner', '');
+    if (deals.length) {
+      for (const d of deals) lines.push(`- ${d.title} — ${d.company}${d.discount ? ` (${d.discount})` : ''}`);
+    } else lines.push('_Inga aktiva förmåner just nu._');
+  }
   return lines.join('\n');
 }
 

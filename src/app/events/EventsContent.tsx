@@ -22,7 +22,6 @@ import { useDrawerUrl } from '@/lib/hooks/useDrawerUrl';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 import { z } from 'zod';
 import { capture } from '@/lib/analytics';
-import { toJsonLd } from '@/lib/json-ld';
 
 // Kalendern används bara i LUDD-vyn — ladda den först när fliken öppnas
 const LuddCalendar = dynamic(
@@ -313,8 +312,8 @@ export function EventsContent() {
     }
     void import('@/lib/services/events').then((m) => m.getEventById(id)).then((ev) => {
       if (ev) setSelectedEvent(ev as ExtendedEvent);
-    });
-  }, []); // kör bara vid mount
+    }).catch(() => clearId());
+  }, [clearId]); // clearId är stabil — kör i praktiken bara vid mount
 
   // Browser back/forward
   useEffect(() => {
@@ -334,12 +333,12 @@ export function EventsContent() {
       } else {
         void import('@/lib/services/events').then((m) => m.getEventById(id)).then((ev) => {
           if (ev) setSelectedEvent(ev as ExtendedEvent);
-        });
+        }).catch(() => clearId());
       }
     };
     window.addEventListener('popstate', handler);
     return () => window.removeEventListener('popstate', handler);
-  }, [allEvents, luddEvents]);
+  }, [allEvents, luddEvents, clearId]);
 
   // Väntande LUDD-id löses när listan finns. Saknas eventet (passerat/borttaget)
   // rensas id:t ur URL:en i stället för att lämna en död länk kvar.
@@ -360,9 +359,11 @@ export function EventsContent() {
   });
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Felets typ i state — texten härleds vid render så språkbyte inte hämtar om
+  const [error, setError] = useState<'offline' | 'generic' | null>(null);
   const [fetchKey, setFetchKey] = useState(0);
   const [luddError, setLuddError] = useState(false);
+  const [luddFetchKey, setLuddFetchKey] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
 
   const shouldReduceMotion = useReducedMotion();
@@ -395,18 +396,19 @@ export function EventsContent() {
       .catch((err) => {
         if (isMounted) {
           const isOffline = err?.code === 'unavailable' || !navigator.onLine;
-          setError(isOffline ? ev.nexusFetchErrorOffline : ev.nexusFetchError);
+          setError(isOffline ? 'offline' : 'generic');
           setLoading(false);
         }
       });
     return () => { isMounted = false; };
-  }, [ev, fetchKey]);
+  }, [fetchKey]);
 
   // Fetch LUDD Events as JSON when switching tab
   useEffect(() => {
     if (calendarView === 'ludd' && luddEvents.length === 0) {
       let isMounted = true;
       setLuddLoading(true);
+      setLuddError(false);
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -469,7 +471,7 @@ export function EventsContent() {
     }
   // ev med i deps för i18n-fallbacks — guarden luddEvents.length === 0
   // förhindrar omhämtning vid språkbyte.
-  }, [calendarView, luddEvents.length, ev]);
+  }, [calendarView, luddEvents.length, ev, luddFetchKey]);
 
   // Veckovyns chips: drawer bara när det finns mer att visa (beskrivning). Annars
   // direktlänk till LUDD i ny flik, eller — utan länk — en icke-klickbar rad.
@@ -489,6 +491,7 @@ export function EventsContent() {
       const q = deferredSearch.toLowerCase();
       return (
         e.title.toLowerCase().includes(q) ||
+        (e.titleEn ?? '').toLowerCase().includes(q) ||
         (e.location ?? '').toLowerCase().includes(q)
       );
     });
@@ -508,49 +511,9 @@ export function EventsContent() {
     { key: 'maskin', label: ev.filterMaskin, logo: '/Logo/Maskin.png', color: SECTION_COLORS.maskin },
   ];
 
-  const eventSchemaList = allEvents.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Kommande events – TKL NEXUS',
-    url: 'https://tklnexus.se/events',
-    itemListElement: allEvents.map((event, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'Event',
-        name: event.title,
-        startDate: event.date,
-        ...(event.endDate ? { endDate: event.endDate } : {}),
-        description: event.description,
-        eventStatus: 'https://schema.org/EventScheduled',
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: {
-          '@type': 'Place',
-          name: event.location,
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'Luleå',
-            addressRegion: 'Norrbotten',
-            addressCountry: 'SE',
-          },
-        },
-        organizer: {
-          '@type': 'Organization',
-          name: 'TKL NEXUS',
-          url: 'https://tklnexus.se',
-        },
-      },
-    })),
-  } : null;
 
   return (
     <>
-      {eventSchemaList && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: toJsonLd(eventSchemaList) }}
-        />
-      )}
       <section ref={heroRef} className="relative min-h-[60svh] flex flex-col items-center justify-center overflow-hidden pt-28 pb-12 px-4 sm:px-6 lg:px-8" aria-labelledby="events-hero-heading">
         <HeroPhotoLayer url={bgUrl} isLoaded={imgLoaded} />
 
@@ -757,7 +720,7 @@ export function EventsContent() {
                 {error && !loading && (
                   <div className="flex justify-center py-16" role="alert">
                     <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center max-w-md flex flex-col items-center gap-4">
-                      <p className="text-red-400 light:text-red-700 font-medium">{error}</p>
+                      <p className="text-red-400 light:text-red-700 font-medium">{error === 'offline' ? ev.nexusFetchErrorOffline : ev.nexusFetchError}</p>
                       <button
                         type="button"
                         onClick={() => setFetchKey((k) => k + 1)}
@@ -853,7 +816,7 @@ export function EventsContent() {
                       <p className="text-red-400 light:text-red-700 font-medium">{ev.luddFetchError}</p>
                       <button
                         type="button"
-                        onClick={() => { setLuddError(false); setLuddEvents([]); }}
+                        onClick={() => setLuddFetchKey((k) => k + 1)}
                         className={RETRY_CLS}
                         style={RETRY_STYLE}
                       >

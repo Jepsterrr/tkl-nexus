@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { waitForAppReady } from './helpers';
+import { waitForAppReady, hasData } from './helpers';
 
 /**
  * Drawer-mönstret på /career — URL-synk (?id=), Escape-stängning, fokus.
@@ -9,13 +9,12 @@ import { waitForAppReady } from './helpers';
 
 test.describe('Career-drawer', () => {
   test('öppnar via kort, synkar URL, stängs med Escape', async ({ page }) => {
+    await page.goto('/');
     await page.goto('/career');
+    await waitForAppReady(page);
 
     const viewButtons = page.getByRole('button', { name: /^Visa mer:/ });
-    await waitForAppReady(page, 4000);
-
-    const count = await viewButtons.count();
-    test.skip(count === 0, 'Inga publicerade annonser i Firestore — inget att testa');
+    test.skip(!(await hasData(viewButtons)), 'Inga publicerade annonser i Firestore — inget att testa');
 
     await viewButtons.first().click();
 
@@ -30,15 +29,18 @@ test.describe('Career-drawer', () => {
     await page.keyboard.press('Escape');
     await expect(drawer).not.toBeVisible();
     await expect(page).not.toHaveURL(/\?id=/);
+
+    // Stängning poppar drawerns historikpost — ett Bakåt lämnar /career direkt
+    await page.goBack();
+    await expect(page).not.toHaveURL(/\/career/);
   });
 
   test('direktlänk med ?id= öppnar drawern vid sidladdning', async ({ page }) => {
     await page.goto('/career');
-    await waitForAppReady(page, 4000);
+    await waitForAppReady(page);
 
     const viewButtons = page.getByRole('button', { name: /^Visa mer:/ });
-    const count = await viewButtons.count();
-    test.skip(count === 0, 'Inga publicerade annonser i Firestore — inget att testa');
+    test.skip(!(await hasData(viewButtons)), 'Inga publicerade annonser i Firestore — inget att testa');
 
     // Plocka ett riktigt id via UI:t, ladda sedan sidan direkt med ?id=
     await viewButtons.first().click();
@@ -55,11 +57,10 @@ test.describe('Career-drawer', () => {
 test.describe('Event-drawer', () => {
   test('öppnas via kort, synkar URL, stängs med Escape', async ({ page }) => {
     await page.goto('/events');
-    await waitForAppReady(page, 4000);
+    await waitForAppReady(page);
 
     const viewButtons = page.getByRole('button', { name: /Visa mer:|View details:/ });
-    const count = await viewButtons.count();
-    test.skip(count === 0, 'Inga publicerade events i Firestore — inget att testa');
+    test.skip(!(await hasData(viewButtons)), 'Inga publicerade events i Firestore — inget att testa');
 
     await viewButtons.first().click();
     const drawer = page.getByRole('dialog', { name: /Eventdetaljer|Event details/ });

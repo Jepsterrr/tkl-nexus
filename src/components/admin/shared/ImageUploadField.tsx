@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Upload, Link, Loader2, X } from 'lucide-react';
 import { getCloudinarySecrets } from '@/lib/services/secrets';
 import { uploadToCloudinary } from '@/lib/services/cloudinary';
@@ -94,11 +94,12 @@ export function ImageUploadField({ value, onChange, label }: ImageUploadFieldPro
     setSelectedFile(null);
   };
 
-  const urlInputId = `image-upload-field-url-${label.replace(/\s+/g, '-').toLowerCase()}`;
+  // URL-fältet finns bara ibland — gruppen bär etiketten så filväljare och rensa-knapp också får den
+  const labelId = useId();
 
   return (
-    <div>
-      <label htmlFor={urlInputId} className={labelCls}>{label}</label>
+    <div role="group" aria-labelledby={labelId}>
+      <span id={labelId} className={labelCls}>{label}</span>
 
       {/* Visar befintlig bild */}
       {value && (
@@ -120,8 +121,9 @@ export function ImageUploadField({ value, onChange, label }: ImageUploadFieldPro
         </div>
       )}
 
-      {/* Mode-toggle och input — döljs när ett värde redan finns */}
-      {!value && (
+      {/* Mode-toggle och input — i URL-läget alltid monterade, annars avmonteras
+          fältet vid första tecknet (value blir truthy) och URL:en går inte att skriva. */}
+      {(!value || mode === 'url') && (
         <>
           <div className="flex rounded-lg overflow-hidden border border-[oklch(30%_0.02_265)] mb-3 w-fit">
             <button
@@ -155,7 +157,7 @@ export function ImageUploadField({ value, onChange, label }: ImageUploadFieldPro
           {/* URL-läge */}
           {mode === 'url' && (
             <input
-              id={urlInputId}
+              aria-labelledby={labelId}
               type="url"
               value={value}
               onChange={e => onChange(e.target.value, undefined)}

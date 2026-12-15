@@ -10,9 +10,6 @@ import {
   CalendarDays,
   Briefcase,
   GraduationCap,
-  BookOpen,
-  Rocket,
-  Target,
 } from 'lucide-react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useScrollContainer } from '@/components/providers/ScrollProvider';
@@ -20,7 +17,7 @@ import { BenefitCardComponent } from '@/components/ui/BenefitCard';
 import { GradientOrb } from '@/components/ui/GradientOrb';
 import { StaggerReveal, RevealItem } from '@/components/motion/StaggerReveal';
 import { DestinationCard } from '@/components/ui/DestinationCard';
-import type { BenefitCard, JobCardProps } from '@/lib/types';
+import type { BenefitCard } from '@/lib/types';
 import { DEALS_ENABLED } from '@/lib/features';
 
 export function StudentsContent() {
@@ -187,7 +184,7 @@ export function StudentsContent() {
 
               {/* Trust chips — all sizes */}
               <RevealItem className="flex flex-wrap gap-2 mb-8">
-                {[students.pills.jobs, students.pills.events, students.pills.deals].map((label) => (
+                {[students.pills.jobs, students.pills.events, ...(DEALS_ENABLED ? [students.pills.deals] : [])].map((label) => (
                   <span key={label} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold" style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.22)', color: 'var(--text-green)' }}>
                     <span className="w-1 h-1 rounded-full bg-[#10B981] shrink-0" aria-hidden="true" />
                     {label}
@@ -246,10 +243,6 @@ export function StudentsContent() {
             tabIndex={0}
             role="region"
             aria-label={students.benefitsTitle}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') { e.preventDefault(); e.currentTarget.scrollBy({ left: 288, behavior: 'smooth' }); }
-              else if (e.key === 'ArrowLeft') { e.preventDefault(); e.currentTarget.scrollBy({ left: -288, behavior: 'smooth' }); }
-            }}
           >
             {BENEFITS.map((b, i) => (
               <div key={b.title} className="min-w-70 sm:min-w-0 flex-1 snap-center">

@@ -28,19 +28,3 @@ export type TKLEvent = z.infer<typeof EventSchema>;
 // Admin form schema — samma som EventSchema men utan id och createdAt
 export const EventFormSchema = EventSchema.omit({ id: true, createdAt: true });
 export type EventFormData = z.infer<typeof EventFormSchema>;
-
-// Raw Firestore document shape (before parsing)
-export const FirestoreEventDocSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  titleEn: z.string().optional(),
-  description: z.string().default(''),
-  descriptionEn: z.string().optional(),
-  date: z.string(),
-  endDate: z.string(),
-  location: z.string().default(''),
-  tags: z.array(z.string()).default([]),
-  section: SectionSchema.default('general'),
-  published: z.boolean().default(false),
-  createdAt: z.string(),
-});

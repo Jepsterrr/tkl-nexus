@@ -56,13 +56,19 @@ export function EventDrawer({ event, onClose }: EventDrawerProps) {
 
   const startDate = event ? new Date(event.date) : null;
   const endDate = event ? new Date(event.endDate) : null;
-  const localeStr = isEnglish ? 'en-US' : 'sv-SE';
+  // en-GB (24 h) — samma som eventkorten och LUDD-kalendern
+  const localeStr = isEnglish ? 'en-GB' : 'sv-SE';
   const dateLabel = startDate
     ? startDate.toLocaleDateString(localeStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     : '';
   const timeRange =
     startDate && endDate
-      ? `${startDate.toLocaleTimeString(localeStr, { hour: '2-digit', minute: '2-digit' })} – ${endDate.toLocaleTimeString(localeStr, { hour: '2-digit', minute: '2-digit' })}`
+      ? `${startDate.toLocaleTimeString(localeStr, { hour: '2-digit', minute: '2-digit' })} – ${
+          // Flerdagsevent: slutet får datum, annars läses t.ex. "18:00 – 14:00" som fel
+          startDate.toDateString() === endDate.toDateString()
+            ? endDate.toLocaleTimeString(localeStr, { hour: '2-digit', minute: '2-digit' })
+            : endDate.toLocaleString(localeStr, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+        }`
       : '';
   const shortDate = startDate
     ? startDate.toLocaleDateString(localeStr, { weekday: 'short', day: 'numeric', month: 'short' })

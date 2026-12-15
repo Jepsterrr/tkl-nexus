@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { waitForAppReady } from './helpers';
+import { waitForAppReady, hasData } from './helpers';
 
 /**
  * Deals — vytoggle med persistens, klick-för-kopiera, drawer.
@@ -10,12 +10,12 @@ import { waitForAppReady } from './helpers';
 test.describe('Deals', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/students/deals');
-    await waitForAppReady(page, 4000);
+    await waitForAppReady(page);
   });
 
   test('vytoggle ikon/detalj växlar och persisterar i localStorage', async ({ page }) => {
     const toggle = page.getByRole('group', { name: /Välj visningsläge|Choose view mode/ });
-    test.skip(!(await toggle.isVisible().catch(() => false)), 'Inga publicerade deals i Firestore');
+    test.skip(!(await hasData(toggle)), 'Inga publicerade deals i Firestore');
 
     const iconBtn = toggle.getByRole('button', { name: /Ikoner|Icons/ });
     const detailBtn = toggle.getByRole('button', { name: /Detaljer|Details/ });
@@ -28,7 +28,7 @@ test.describe('Deals', () => {
 
     // Persistens efter reload — utan hydration-mismatch
     await page.reload();
-    await waitForAppReady(page, 4000);
+    await waitForAppReady(page);
     await expect(
       page.getByRole('group', { name: /Välj visningsläge|Choose view mode/ })
         .getByRole('button', { name: /Detaljer|Details/ }),
@@ -40,7 +40,7 @@ test.describe('Deals', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
     const toggle = page.getByRole('group', { name: /Välj visningsläge|Choose view mode/ });
-    test.skip(!(await toggle.isVisible().catch(() => false)), 'Inga publicerade deals i Firestore');
+    test.skip(!(await hasData(toggle)), 'Inga publicerade deals i Firestore');
 
     // Detaljvyn har kopieringsknappen
     await toggle.getByRole('button', { name: /Detaljer|Details/ }).click();
@@ -58,7 +58,7 @@ test.describe('Deals', () => {
 
   test('deal-drawern öppnas, synkar URL och stängs med Escape', async ({ page }) => {
     const toggle = page.getByRole('group', { name: /Välj visningsläge|Choose view mode/ });
-    test.skip(!(await toggle.isVisible().catch(() => false)), 'Inga publicerade deals i Firestore');
+    test.skip(!(await hasData(toggle)), 'Inga publicerade deals i Firestore');
 
     // Ikonvyn: hela kortet är en knapp som öppnar drawern
     const viewBtns = page.getByRole('button', { name: /Visa mer|View details/ });

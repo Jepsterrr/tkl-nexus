@@ -17,6 +17,9 @@ export function ScrollContainer({ children }: { children: React.ReactNode }) {
     e.preventDefault();
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    // preventDefault stoppar webbläsarens fokusflytt — flytta fokus själv så skip-länken fungerar
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
   }
 
   return (

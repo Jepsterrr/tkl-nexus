@@ -204,36 +204,13 @@ function buildDealMailto(f: DealForm, email: string): Mailto {
   return buildMailto(email, subject, body);
 }
 
-// Validation
-
-function isOpportunityValid(f: OpportunityForm): boolean {
-  return !!(f.contactName && f.contactEmail && f.title && f.company && f.type && f.location && f.deadline);
-}
-
-function isEventValid(f: EventForm, hidden: string[], hasEventType: boolean): boolean {
-  return !!(
-    hasEventType &&
-    f.contactName &&
-    f.contactEmail &&
-    f.title &&
-    f.date &&
-    f.description &&
-    (hidden.includes('endDate') || f.endDate) &&
-    (hidden.includes('location') || f.location) &&
-    (hidden.includes('section') || f.section)
-  );
-}
-
-function isDealValid(f: DealForm): boolean {
-  return !!(f.contactName && f.contactEmail && f.company && f.title && f.description);
-}
-
 // Shared styles
 
 // --input-border (3:1, WCAG 1.4.11) — inte glass-border-subtle (~1,2:1, osynlig kant).
 // Fokusring 2px i solid accent — 1px/40% opak var knappt urskiljbar.
 const inputCls =
-  'w-full rounded-xl px-4 py-3 text-sm transition-all duration-150 outline-none ' +
+  // text-base på mobil: < 16px får iOS Safari att zooma vid fokus
+  'w-full rounded-xl px-4 py-3 text-base sm:text-sm transition-all duration-150 outline-none ' +
   'bg-(--glass-bg-subtle) border border-(--input-border) ' +
   'text-(--foreground) placeholder:text-(--muted-foreground) ' +
   'focus:ring-2 focus:ring-(--text-blue)';
@@ -263,16 +240,37 @@ export function PostContent() {
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [eventTypes, setEventTypes] = useState<TKLEventType[]>([]);
   const [eventTypesLoading, setEventTypesLoading] = useState(true);
+  const [eventTypesError, setEventTypesError] = useState(false);
+  const [eventTypesKey, setEventTypesKey] = useState(0);
+  const eventTypesLoaded = useRef(false);
   const [selectedEventTypeId, setSelectedEventTypeId] = useState('');
+  const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (activeTab !== 'event') return;
+    if (activeTab !== 'event' || eventTypesLoaded.current) return;
+    let active = true;
     setEventTypesLoading(true);
+    setEventTypesError(false);
     import('@/lib/services/eventTypes')
       .then((m) => m.getPublishedEventTypes())
-      .then((types) => { setEventTypes(types); setEventTypesLoading(false); })
-      .catch(() => setEventTypesLoading(false));
-  }, [activeTab]);
+      .then((types) => {
+        if (!active) return;
+        eventTypesLoaded.current = true;
+        setEventTypes(types);
+        setEventTypesLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setEventTypesError(true);
+        setEventTypesLoading(false);
+      });
+    return () => { active = false; };
+  }, [activeTab, eventTypesKey]);
+
+  // Submitknappen avmonteras vid success — flytta fokus till kvittot så det annonseras
+  useEffect(() => {
+    if (submitted) successRef.current?.focus();
+  }, [submitted]);
 
   function touch(id: string) {
     setTouched(prev => new Set([...prev, id]));
@@ -360,8 +358,8 @@ export function PostContent() {
   function handleSubmit() {
     // Submit är aldrig disabled — en död knapp utan felmeddelanden förklarar
     // inte VARFÖR den inte fungerar. Visa felen och fokusera första i stället.
-    if (!isValid) {
-      const fields = requiredFields();
+    const fields = requiredFields();
+    if (fields.some((f) => f.invalid)) {
       setTouched((prev) => new Set([...prev, ...fields.map((f) => f.id)]));
       focusFirstInvalid(fields);
       return;
@@ -400,11 +398,6 @@ export function PostContent() {
     window.location.href = mail.url;
     setSubmitted(true);
   }
-
-  const isValid =
-    activeTab === 'opportunity' ? isOpportunityValid({ ...opp, contactName, contactEmail }) :
-    activeTab === 'event' ? isEventValid({ ...evt, contactName, contactEmail }, eventHidden, !!selectedEventType) :
-    isDealValid({ ...deal, contactName, contactEmail });
 
   function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, currentId: ActiveTab) {
     const tabs: ActiveTab[] = DEALS_ENABLED ? ['opportunity', 'event', 'deal'] : ['opportunity', 'event'];
@@ -839,6 +832,18 @@ export function PostContent() {
                           <p className="text-xs mt-2" style={{ color: 'var(--hero-text-muted)' }}>
                             {cp.eventTypeLoading}
                           </p>
+                        ) : eventTypesError ? (
+                          <div role="alert" className="mt-2 flex flex-wrap items-center gap-3">
+                            <p className="text-xs text-red-400 light:text-red-700">{cp.eventTypeError}</p>
+                            <button
+                              type="button"
+                              onClick={() => setEventTypesKey((k) => k + 1)}
+                              className="inline-flex items-center min-h-11 text-xs underline hover:opacity-70 transition-opacity"
+                              style={{ color: 'var(--text-blue)' }}
+                            >
+                              {cp.eventTypeRetry}
+                            </button>
+                          </div>
                         ) : eventTypes.length === 0 ? (
                           <p className="text-xs mt-2" style={{ color: 'var(--hero-text-subtle)' }}>
                             {cp.eventTypeNone}
@@ -857,7 +862,11 @@ export function PostContent() {
                                 locale={locale}
                                 index={i}
                                 selected={false}
-                                onSelect={() => setSelectedEventTypeId(et.id)}
+                                onSelect={() => {
+                                  setSelectedEventTypeId(et.id);
+                                  // Kortet avmonteras — flytta fokus till första fältet i stället för <body>
+                                  requestAnimationFrame(() => document.getElementById('evt-title')?.focus());
+                                }}
                               />
                             ))}
                           </motion.div>
@@ -892,7 +901,7 @@ export function PostContent() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => { setSelectedEventTypeId(''); setEvt(EMPTY_EVENT); }}
+                          onClick={() => setSelectedEventTypeId('')}
                           className="text-xs underline hover:opacity-70 transition-opacity shrink-0"
                           style={{ color: 'var(--text-blue)' }}
                         >
@@ -1187,7 +1196,9 @@ export function PostContent() {
                       transition={{ duration: 0.25 }}
                     >
                       <div
-                        className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 rounded-xl"
+                        ref={successRef}
+                        tabIndex={-1}
+                        className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 rounded-xl outline-none"
                         style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)' }}
                         role="status"
                         aria-live="polite"
@@ -1248,7 +1259,7 @@ export function PostContent() {
 
             {/* Info banner */}
             <p className="mt-4 text-center text-xs hero-text-muted">
-              {cp.infoBanner}
+              {cp.infoBanner.replace('{email}', recipientEmail)}
             </p>
 
           </motion.div>

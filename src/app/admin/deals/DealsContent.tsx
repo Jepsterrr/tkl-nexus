@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/shared/ConfirmDialog';
 import { AdminRowActions } from '@/components/admin/shared/AdminRowActions';
 import { adminRowCls } from '@/components/admin/shared/formStyles';
@@ -21,6 +21,7 @@ export function DealsContent() {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
+  const loadedOnce = useRef(false);
   const [filter, setFilter]     = useState<FilterMode>('all');
 
   const [toggling, setToggling]         = useState<Record<string, boolean>>({});
@@ -31,11 +32,12 @@ export function DealsContent() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    // Skelettet bara vid första laddningen — fokus-refetch ska inte tappa scroll/fokus
+    if (!loadedOnce.current) setLoading(true);
     setError(false);
     getAllDeals()
       .then(data => {
-        if (!cancelled) { setDeals(data); setLoading(false); }
+        if (!cancelled) { loadedOnce.current = true; setDeals(data); setLoading(false); }
       })
       .catch(() => {
         if (!cancelled) { setError(true); setLoading(false); }
@@ -167,7 +169,10 @@ export function DealsContent() {
         )}
 
         {/* Tom state */}
-        {!loading && !error && filtered.length === 0 && (
+        {!loading && !error && filtered.length === 0 && deals.length > 0 && (
+          <p className="py-16 text-center text-sm text-[oklch(50%_0.02_265)]">Inga deals matchar filtret.</p>
+        )}
+        {!loading && !error && deals.length === 0 && (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <p className="text-sm text-[oklch(50%_0.02_265)]">Inga deals ännu.</p>
             <Link

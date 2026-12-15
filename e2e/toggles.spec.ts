@@ -45,9 +45,12 @@ test.describe('Tematoggle', () => {
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(page.locator('html')).not.toHaveClass(/light/);
 
-    // Persistens: blocking script ska sätta .dark FÖRE hydration (ingen flash)
-    await page.reload();
-    await expect(page.locator('html')).toHaveClass(/dark/);
+    // Persistens: blocking script ska sätta .dark FÖRE hydration (ingen flash).
+    // JS-chunks blockeras så React aldrig hydrerar — bara head-skriptet kan sätta klassen.
+    await page.route('**/_next/static/chunks/**', (r) => r.abort());
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    expect(await page.evaluate(() => document.documentElement.className)).toMatch(/dark/);
+    await page.unroute('**/_next/static/chunks/**');
     expect(await page.evaluate(() => localStorage.getItem('tkl-theme'))).toBe('dark');
   });
 

@@ -96,6 +96,8 @@
 
 /* Dark */
 .dark {
+  /* Scrollbars, checkboxar och övriga UA-kontroller följer temat */
+  color-scheme: dark;
   --background: #0a0118;
   --foreground: oklch(0.985 0 0);
   --card: rgba(255, 255, 255, 0.04);
@@ -169,9 +171,6 @@
   --rn-purple:              #8B5CF6;
   --rn-red:                 #E30613;
   --rn-red-glow:            rgba(227, 6, 19, 0.13);
-  --rn-line-opacity:        0.78;
-  --rn-bloom-opacity:       0.14;
-  --rn-bloom-opacity-stub:  0.10;
   --rn-child-bg:            rgba(255, 255, 255, 0.08);
 
   /* Drawer */
@@ -203,6 +202,7 @@
 
 /* Light */
 .light {
+  color-scheme: light;
   --background: #f0eefb;
   --foreground: #0d0b1a;
   --card: rgba(255, 255, 255, 0.85);
@@ -269,10 +269,7 @@
   --rn-purple:              #6D28D9;
   --rn-red:                 #B90010;
   --rn-red-glow:            rgba(185, 0, 16, 0.13);
-  --rn-line-opacity:        0.90;
-  --rn-bloom-opacity:       0.22;
-  --rn-bloom-opacity-stub:  0.16;
-  --rn-child-bg:            rgba(255, 255, 255, 0.08);
+  --rn-child-bg:            #ffffff;
 
   /* RootNetwork crisp path drop-shadow in light mode */
   .rn-path-crisp { filter: drop-shadow(0 0 3px currentColor); }
@@ -480,12 +477,6 @@
   }
 }
 
-/* Cosmic star keyframe (used by StarField canvas fallback) */
-@keyframes twinkle {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 1; }
-}
-
 @keyframes orb-float {
   0%, 100% { transform: translateY(0px) scale(1); }
   50% { transform: translateY(-20px) scale(1.05); }
@@ -494,15 +485,6 @@
 @keyframes orb-float-reverse {
   0%, 100% { transform: translateY(0px) scale(1.05); }
   50% { transform: translateY(20px) scale(1); }
-}
-
-@keyframes scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-scroll {
-  animation: scroll 30s linear infinite;
 }
 
 .animate-orb-float {
@@ -515,7 +497,6 @@
 
 /* Eviga loopar och smooth scroll ska respektera reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .animate-scroll,
   .animate-orb-float,
   .animate-orb-float-reverse {
     animation: none;
@@ -592,11 +573,6 @@
   border: 1px solid var(--glass-border-subtle);
 }
 
-/* Light mode: reduce orb opacity */
-.light .gradient-orb {
-  opacity: 0.25 !important;
-}
-
 .glass-strong {
   background: var(--glass-bg-strong);
   backdrop-filter: blur(24px);
@@ -613,19 +589,6 @@
 
 /* Theme-Agnostic Utility Classes */
 
-/* Navbar */
-.nav-glass {
-  background: var(--nav-bg, rgba(0,0,0,0.3));
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--nav-control-border, rgba(255,255,255,0.10));
-}
-.mobile-menu-glass {
-  background: var(--nav-bg, rgba(0,0,0,0.70));
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--nav-control-border, rgba(255,255,255,0.10));
-}
 /* @utility — hover:nav-text m.fl. används i Navbar och måste kompilera */
 @utility nav-text        { color: var(--nav-text, rgba(255,255,255,1)); }
 @utility nav-text-muted  { color: var(--nav-text-muted, rgba(255,255,255,0.6)); }
@@ -748,3 +711,14 @@
   }
 }
 
+
+/* BottomSheet (native <dialog>) — bakgrunden bakom den modala sheeten */
+.bottom-sheet::backdrop {
+  background: oklch(0.04 0.01 270 / 0.82);
+}
+
+/* Admin ConfirmDialog (native <dialog>) */
+.confirm-dialog::backdrop {
+  background: rgb(10 1 24 / 0.7);
+  backdrop-filter: blur(4px);
+}

@@ -41,6 +41,7 @@ function HighlightListInput({
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          onBlur={add}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
           className={inputCls}
           placeholder="Skriv en punkt och tryck Enter"
@@ -61,9 +62,10 @@ function HighlightListInput({
             <button
               type="button"
               onClick={() => remove(i)}
+              aria-label={`Ta bort ${item}`}
               className="text-[oklch(55%_0.02_265)] hover:text-red-400 transition-colors"
             >
-              ×
+              <span aria-hidden="true">×</span>
             </button>
           </li>
         ))}
@@ -87,10 +89,14 @@ export function ProductForm({ initial }: ProductFormProps) {
   const [error, setError] = useState<string | null>(null);
   const isNew = !initial;
   const prevCategory = useRef(form.category);
+  const orderTouched = useRef(false);
 
   useEffect(() => {
     if (!isNew) return;
-    getMaxOrderForCategory(form.category).then((next) => set('order', next));
+    getMaxOrderForCategory(form.category)
+      // Skriv inte över en ordning admin redan matat in; nätverksfel ger bara kvar standardvärdet
+      .then((next) => { if (!orderTouched.current) set('order', next); })
+      .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -98,7 +104,10 @@ export function ProductForm({ initial }: ProductFormProps) {
     if (!isNew) return;
     if (form.category === prevCategory.current) return;
     prevCategory.current = form.category;
-    getMaxOrderForCategory(form.category).then((next) => set('order', next));
+    getMaxOrderForCategory(form.category)
+      // Skriv inte över en ordning admin redan matat in; nätverksfel ger bara kvar standardvärdet
+      .then((next) => { if (!orderTouched.current) set('order', next); })
+      .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.category]);
 
@@ -186,7 +195,7 @@ export function ProductForm({ initial }: ProductFormProps) {
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="pf-order" className={labelCls}>Ordning (lägre = visas först)</label>
-          <input id="pf-order" type="number" className={inputCls} value={form.order} onChange={(e) => set('order', Number(e.target.value))} />
+          <input id="pf-order" type="number" className={inputCls} value={form.order} onChange={(e) => { orderTouched.current = true; set('order', Number(e.target.value)); }} />
         </div>
         <div className="flex items-center gap-3 pt-5">
           <input

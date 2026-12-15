@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { label: 'Dashboard',      icon: LayoutDashboard, href: '/admin/dashboard' },
   { label: 'Analytics',      icon: BarChart2,       href: '/admin/analytics' },
   { label: 'Events',         icon: Calendar,        href: '/admin/events' },
@@ -35,7 +35,6 @@ const LS_KEY = 'admin-sidebar-collapsed';
 export function AdminSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   // Hydration-safe: läs localStorage efter mount
   useEffect(() => {
@@ -44,7 +43,6 @@ export function AdminSidebar() {
     } catch {
       // ignore
     }
-    setMounted(true);
   }, []);
 
   function toggleCollapse() {
@@ -66,7 +64,7 @@ export function AdminSidebar() {
           bg-[oklch(10%_0.01_265)] border-r border-[oklch(22%_0.015_265)]
           overflow-y-auto overflow-x-hidden
           transition-[width] duration-200 ease-in-out
-          ${mounted ? (collapsed ? 'w-14' : 'w-56') : 'w-56'}
+          ${collapsed ? 'w-14' : 'w-56'}
         `}
         aria-label="Admin-navigation"
       >
@@ -127,7 +125,7 @@ export function AdminSidebar() {
             title="Tillbaka till sajten"
             className={`
               flex items-center gap-2 text-xs font-medium no-underline
-              text-[oklch(45%_0.02_265)] rounded-md transition-colors duration-150
+              text-[oklch(62%_0.02_265)] rounded-md transition-colors duration-150
               hover:bg-[oklch(20%_0.012_265)] hover:text-[oklch(72%_0.08_265)]
               ${collapsed ? 'p-2 justify-center w-full' : 'px-3 py-2'}
             `}
@@ -144,8 +142,8 @@ export function AdminSidebar() {
             aria-label={collapsed ? 'Expandera sidebar' : 'Fäll ihop sidebar'}
             className={`
               flex items-center gap-2 text-xs font-medium
-              text-[oklch(35%_0.015_265)] rounded-md transition-colors duration-150
-              hover:bg-[oklch(20%_0.012_265)] hover:text-[oklch(55%_0.02_265)]
+              text-[oklch(62%_0.02_265)] rounded-md transition-colors duration-150
+              hover:bg-[oklch(20%_0.012_265)] hover:text-[oklch(80%_0.02_265)]
               ${collapsed ? 'p-2 justify-center w-full' : 'px-3 py-2'}
             `}
           >
@@ -172,8 +170,8 @@ export function AdminSidebar() {
               title={label}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center p-1 transition-colors ${
-                isActive ? 'text-[oklch(72%_0.12_265)]' : 'text-[oklch(45%_0.02_265)]'
+              className={`flex-1 h-full min-w-0 flex flex-col items-center justify-center transition-colors ${
+                isActive ? 'text-[oklch(72%_0.12_265)]' : 'text-[oklch(62%_0.02_265)]'
               }`}
             >
               <Icon size={20} aria-hidden="true" />
@@ -184,7 +182,7 @@ export function AdminSidebar() {
           href="/"
           aria-label="Tillbaka till sajten"
           title="Tillbaka till sajten"
-          className="flex flex-col items-center justify-center p-1 text-[oklch(45%_0.02_265)] transition-colors"
+          className="flex-1 h-full min-w-0 flex flex-col items-center justify-center text-[oklch(62%_0.02_265)] transition-colors"
         >
           <ArrowLeft size={20} aria-hidden="true" />
         </Link>

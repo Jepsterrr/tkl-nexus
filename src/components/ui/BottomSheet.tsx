@@ -21,17 +21,19 @@ interface BottomSheetProps {
   fallbackFocus?: () => HTMLElement | null;
 }
 
-const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-
-/** Mobil bottom-sheet (modal dialog). Döljs från lg och uppåt. */
 /** Synlig och fokuserbar — display:none (lg:hidden) ger inga client rects */
 const isFocusable = (el: HTMLElement | null): el is HTMLElement =>
   !!el && el.isConnected && el.getClientRects().length > 0;
 
+/**
+ * Mobil bottom-sheet. Native <dialog> + showModal(): inert bakgrund, fokusfälla,
+ * Esc och mobilens bakåtgest (cancel-eventet) sköts av plattformen.
+ * Döljs från lg och uppåt (föräldern stänger den vid resize).
+ */
 export function BottomSheet({ open, onClose, title, closeLabel, children, footer, fallbackFocus }: BottomSheetProps) {
   const reduce = useReducedMotion();
   const titleId = useId();
-  const sheetRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   // Senaste onClose i en ref — effekten nedan ska bara köras när `open` ändras,
   // annars flyttas fokus till stängknappen vid varje omrendering (t.ex. vid skrivning i sökfältet).
@@ -46,65 +48,49 @@ export function BottomSheet({ open, onClose, title, closeLabel, children, footer
   // odämpad och klickbar ovanför den modala sheeten. Den släpps i onExitComplete.
   const releaseNavbar = useHideNavbarWhileOpen(open);
 
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    previouslyFocused.current = document.activeElement as HTMLElement | null;
+    const el = sheetRef.current;
+    if (el && !el.open) el.showModal();
     closeRef.current?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onCloseRef.current();
-        return;
-      }
-      // Fokusfälla
-      const el = sheetRef.current;
-      if (e.key !== 'Tab' || !el) return;
-      const items = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); return; }
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      if (isFocusable(previouslyFocused)) previouslyFocused.focus();
-      else fallbackFocusRef.current?.()?.focus();
-    };
   }, [open]);
 
+  // Fokus återställs först när dialogen avmonterats (efter exit-animationen) —
+  // innan dess är sidan inert bakom den modala dialogen och fokus går inte att flytta dit.
+  const handleExitComplete = () => {
+    releaseNavbar();
+    const prev = previouslyFocused.current;
+    previouslyFocused.current = null;
+    if (isFocusable(prev)) prev.focus();
+    else fallbackFocusRef.current?.()?.focus();
+  };
+
   return (
-    <AnimatePresence onExitComplete={releaseNavbar}>
+    <AnimatePresence onExitComplete={handleExitComplete}>
       {open && (
-        <>
-          <motion.div
-            key="sheet-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 lg:hidden"
-            style={{ zIndex: 44, background: 'oklch(0.04 0.01 270 / 0.82)' }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.section
+          <motion.dialog
             key="sheet"
             ref={sheetRef}
-            role="dialog"
-            aria-modal="true"
             aria-labelledby={titleId}
+            // Esc/bakåtgest: stoppa den omedelbara stängningen så exit-animationen hinner köras
+            onCancel={(e) => { e.preventDefault(); onCloseRef.current(); }}
+            // Klick på ::backdrop träffar själva <dialog>-elementet (innehållet ligger i barn)
+            onClick={(e) => { if (e.target === e.currentTarget) onCloseRef.current(); }}
             initial={reduce ? { opacity: 0 } : { y: '100%' }}
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: '100%' }}
             transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-            className="fixed inset-x-0 bottom-0 lg:hidden flex flex-col rounded-t-3xl max-h-[85svh]"
-            style={{ zIndex: 45, background: 'var(--drawer-bg)', borderTop: '1px solid var(--drawer-border)' }}
+            className="bottom-sheet fixed inset-x-0 top-auto bottom-0 m-0 p-0 w-full max-w-none lg:hidden flex flex-col rounded-t-3xl max-h-[85svh] text-inherit"
+            style={{ background: 'var(--drawer-bg)', border: 0, borderTop: '1px solid var(--drawer-border)' }}
           >
             {/* Greppindikator — ren visuell markör */}
-            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full" style={{ background: 'var(--glass-border-subtle)' }} aria-hidden="true" />
+            {/* pt (inte mt) — marginalen skulle bli en klickyta på själva <dialog> och stänga sheeten */}
+            <div className="pt-2.5" aria-hidden="true">
+              <div className="mx-auto h-1 w-10 rounded-full" style={{ background: 'var(--glass-border-subtle)' }} />
+            </div>
             <div className="flex items-center justify-between px-5 pt-2 pb-3">
               <h2 id={titleId} className="font-heading font-bold hero-text text-base">{title}</h2>
               <button
@@ -134,8 +120,7 @@ export function BottomSheet({ open, onClose, title, closeLabel, children, footer
                 {footer}
               </div>
             )}
-          </motion.section>
-        </>
+          </motion.dialog>
       )}
     </AnimatePresence>
   );

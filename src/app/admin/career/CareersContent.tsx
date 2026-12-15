@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/shared/ConfirmDialog';
 import { AdminRowActions } from '@/components/admin/shared/AdminRowActions';
 import { adminRowCls, expiredBadgeCls } from '@/components/admin/shared/formStyles';
 import { getAllCareer, deleteCareer, toggleCareerPublished } from '@/lib/services/career';
+import { startOfTodayStockholmIso } from '@/lib/services/firestore-helpers';
 import type { TKLCareer, CareerType } from '@/lib/schemas/career';
 
 const TYPE_LABELS: Record<CareerType, string> = {
@@ -24,11 +25,12 @@ function formatDate(iso: string): string {
 
 type FilterMode = 'all' | 'published' | 'draft' | 'expired';
 
+// Samma gräns som publika getPublishedCareer (deadline >= idag 00:00 Stockholm)
 function isExpired(deadlineIso?: string): boolean {
   if (!deadlineIso) return false;
   const d = new Date(deadlineIso);
   if (isNaN(d.getTime())) return false;
-  return d < new Date();
+  return d < new Date(startOfTodayStockholmIso());
 }
 
 export function CareersContent() {
@@ -36,6 +38,7 @@ export function CareersContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
+  const loadedOnce = useRef(false);
   const [filter, setFilter] = useState<FilterMode>('all');
   const [toggling, setToggling] = useState<Record<string, boolean>>({});
   const [toggleError, setToggleError] = useState<string | null>(null);
@@ -45,11 +48,13 @@ export function CareersContent() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    // Skelettet bara vid första laddningen — fokus-refetch ska inte tappa scroll/fokus
+    if (!loadedOnce.current) setLoading(true);
     setError(false);
     getAllCareer()
       .then(data => {
         if (!cancelled) {
+          loadedOnce.current = true;
           setItems(data);
           setLoading(false);
         }
@@ -196,7 +201,10 @@ export function CareersContent() {
         )}
 
         {/* Tom state */}
-        {!loading && !error && filtered.length === 0 && (
+        {!loading && !error && filtered.length === 0 && items.length > 0 && (
+          <p className="py-16 text-center text-sm text-[oklch(50%_0.02_265)]">Inga annonser matchar filtret.</p>
+        )}
+        {!loading && !error && items.length === 0 && (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <p className="text-sm text-[oklch(50%_0.02_265)]">Inga annonser ännu.</p>
             <Link

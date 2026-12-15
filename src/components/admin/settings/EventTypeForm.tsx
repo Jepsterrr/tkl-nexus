@@ -32,6 +32,8 @@ function HighlightListInput({
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          // Ej tillagd text sparas annars aldrig när admin klickar Spara direkt
+          onBlur={add}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -39,6 +41,7 @@ function HighlightListInput({
             }
           }}
           className={inputCls}
+          aria-label={label}
           placeholder="Skriv en punkt och tryck Enter"
         />
         <button
@@ -56,6 +59,7 @@ function HighlightListInput({
             <button
               type="button"
               onClick={() => remove(i)}
+              aria-label={`Ta bort ${item}`}
               className="text-[oklch(55%_0.02_265)] hover:text-red-400 transition-colors"
             >
               ×
@@ -154,24 +158,24 @@ export function EventTypeForm({ initial }: Props) {
       {/* Namn */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelCls}>Namn (sv) *</label>
-          <input required className={inputCls} value={form.name} onChange={(e) => set('name', e.target.value)} />
+          <label htmlFor="et-name" className={labelCls}>Namn (sv) *</label>
+          <input required className={inputCls} id="et-name" value={form.name} onChange={(e) => set('name', e.target.value)} />
         </div>
         <div>
-          <label className={labelCls}>Name (EN)</label>
-          <input className={inputCls} value={form.nameEn} onChange={(e) => set('nameEn', e.target.value)} />
+          <label htmlFor="et-name-en" className={labelCls}>Name (EN)</label>
+          <input className={inputCls} id="et-name-en" value={form.nameEn} onChange={(e) => set('nameEn', e.target.value)} />
         </div>
       </div>
 
       {/* Beskrivning */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelCls}>Beskrivning (sv)</label>
-          <textarea rows={3} className={inputCls} value={form.description} onChange={(e) => set('description', e.target.value)} />
+          <label htmlFor="et-desc" className={labelCls}>Beskrivning (sv)</label>
+          <textarea rows={3} className={inputCls} id="et-desc" value={form.description} onChange={(e) => set('description', e.target.value)} />
         </div>
         <div>
-          <label className={labelCls}>Description (EN)</label>
-          <textarea rows={3} className={inputCls} value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
+          <label htmlFor="et-desc-en" className={labelCls}>Description (EN)</label>
+          <textarea rows={3} className={inputCls} id="et-desc-en" value={form.descriptionEn} onChange={(e) => set('descriptionEn', e.target.value)} />
         </div>
       </div>
 

@@ -15,7 +15,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
       <AdminSidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <AdminContentHeader user={user} />
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-8 pb-[calc(60px+2rem)] md:pb-8">
           {children}
         </div>
       </div>

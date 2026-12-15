@@ -35,6 +35,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Firestore-regler mot lokal emulator (demo-projekt, ingen trafik till Firebase).
+  # Ingår i E2E-workflowen så Deploy kräver att även reglerna håller.
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Firestore-emulatorn är en JAR
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Installera beroenden
+        run: npm ci
+
+      - name: Firestore-regeltester
+        run: npm run test:rules
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -47,6 +72,7 @@ jobs:
       NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
       NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
       NEXT_PUBLIC_CLOUDINARY_DELETE_URL: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_DELETE_URL }}
+      NEXT_PUBLIC_POSTHOG_KEY: phc_e2e_dummy
 
     steps:
       - uses: actions/checkout@v7

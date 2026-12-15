@@ -151,6 +151,15 @@ test.describe('LUDD Campus Events (mockat API)', () => {
 
     await expect(page.getByRole('alert')).toBeVisible();
     await expect(page.getByText(/kunde inte|could not|misslyckades|failed/i).first()).toBeVisible();
+
+    // Retry ska faktiskt hämta om — API:t svarar nu OK
+    await page.unrouteAll();
+    await page.route('https://events.ludd.ltu.se/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(luddFixture().events) }),
+    );
+    await page.getByRole('button', { name: /Försök igen|Try again/ }).click();
+    await expect(page.getByText('Mock LAN-kväll').filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/kunde inte|could not|misslyckades|failed/i)).toHaveCount(0);
   });
 });
 

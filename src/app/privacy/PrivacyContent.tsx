@@ -31,7 +31,7 @@ export function PrivacyContent() {
   const p = t.privacy;
 
   return (
-    <main className="relative min-h-svh pt-28 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden" id="main-content">
+    <div className="relative min-h-svh pt-28 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -231,6 +231,6 @@ export function PrivacyContent() {
           </RevealItem>
         </StaggerReveal>
       </div>
-    </main>
+    </div>
   );
 }

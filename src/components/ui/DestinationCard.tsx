@@ -42,13 +42,11 @@ export function DestinationCard({
           Tillgängligt namn = synlig rubrik (WCAG 2.5.3 Label in Name) — beskrivning och
           CTA läses som vanlig text i stället för att bakas in i länknamnet. */}
       <div
-        className="block relative rounded-2xl overflow-hidden p-6 transition-transform duration-300 group-hover:-translate-y-1.5 has-[a:focus-visible]:ring-2"
+        className="block relative rounded-2xl overflow-hidden p-6 transition-transform duration-300 group-hover:-translate-y-1.5 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-(--hero-text)"
+        // Ingen inline boxShadow här — den skulle skriva över ringen (box-shadow) och dölja fokus
         style={{
           background: `${accentColor}1a`,
           border: `1px solid ${accentColor}38`,
-          boxShadow: `0 0 0 0 ${accentColor}00`,
-          // Focus ring uses accent
-          outlineColor: accentColor,
         }}
       >
         {/* Light mode: white glass overlay for visual substance */}

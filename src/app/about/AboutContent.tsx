@@ -102,11 +102,8 @@ export function AboutContent() {
           description: locale === 'sv' ? item.descSv : item.descEn,
         }))
       : [
-          { year: '2019', title: about.timeline.founded.title, description: about.timeline.founded.desc },
-          { year: '2021', title: about.timeline.firstEvent.title, description: about.timeline.firstEvent.desc },
-          { year: '2023', title: about.timeline.portal.title, description: about.timeline.portal.desc },
-          { year: '2024', title: about.timeline.deals.title, description: about.timeline.deals.desc },
-          { year: '2025', title: about.timeline.growth.title, description: about.timeline.growth.desc },
+          // Reserv om Firestore inte svarar — bara det som faktiskt hänt
+          { year: '2026', title: about.timeline.founded.title, description: about.timeline.founded.desc },
         ];
 
   return (

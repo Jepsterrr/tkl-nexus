@@ -8,7 +8,7 @@ export const StatsSettingsSchema = z.object({
 export type StatsSettings = z.infer<typeof StatsSettingsSchema>;
 
 export const ContactSettingsSchema = z.object({
-  email:     z.string().max(120).optional(),
+  email:     z.email().max(120).optional(),
   linkedin:  z.string().max(300).refine(
     v => v === '' || /^https?:\/\//i.test(v),
     { message: 'URL måste börja med https://' }

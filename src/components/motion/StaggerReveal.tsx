@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, MotionConfig } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { EASE_STANDARD } from '@/lib/motion';
 
@@ -31,7 +31,6 @@ interface StaggerRevealProps {
 
 export function StaggerReveal({ children, className, delay = 0 }: StaggerRevealProps) {
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         className={className}
         variants={{
@@ -50,7 +49,6 @@ export function StaggerReveal({ children, className, delay = 0 }: StaggerRevealP
       >
         {children}
       </motion.div>
-    </MotionConfig>
   );
 }
 

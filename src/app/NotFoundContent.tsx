@@ -28,10 +28,7 @@ export function NotFoundContent() {
           style={{
             fontFamily: 'var(--font-heading)',
             fontSize: 'clamp(6rem, 18vw, 12rem)',
-            background: 'linear-gradient(135deg, #E30613, #8B5CF6)',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            color: 'transparent',
+            color: 'var(--text-red)',
           }}
         >
           404

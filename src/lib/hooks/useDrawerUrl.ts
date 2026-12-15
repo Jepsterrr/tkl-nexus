@@ -17,6 +17,12 @@ export function useDrawerUrl(paramKey = 'id') {
   );
 
   const clearId = useCallback(() => {
+    // Posten pushades av pushId → poppa den, annars blir Bakåt en död post.
+    // Direktlänk (ingen pushad post) → ersätt URL:en som tidigare.
+    if (history.state?.[paramKey]) {
+      history.back();
+      return;
+    }
     const url = new URL(window.location.href);
     url.searchParams.delete(paramKey);
     history.replaceState({}, '', url.toString());

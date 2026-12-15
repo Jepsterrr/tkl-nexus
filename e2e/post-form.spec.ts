@@ -132,6 +132,13 @@ test.describe('Företagsportalen /corporate/post', () => {
     await expect(page.locator('#opp-deadline')).toBeFocused();
     await page.locator('#opp-deadline').fill('2030-12-31');
 
+    // Ogiltig e-post blockerar submit trots att alla fält är ifyllda
+    await page.locator('#contactEmail').fill('anna@foretag');
+    await submit.click();
+    await expect(page.locator('#contactEmail')).toBeFocused();
+    await expect(page.getByText(/Förfrågan öppnad i din e-postklient|Request opened in your email client/)).toHaveCount(0);
+    await page.locator('#contactEmail').fill('test@example.com');
+
     // Klick bygger mailto (blockeras tyst i headless) och visar success-state
     await submit.click();
     await expect(page.getByText(/Förfrågan öppnad i din e-postklient|Request opened in your email client/)).toBeVisible();

@@ -27,6 +27,7 @@ import {
   reorderEventTypes,
 } from '@/lib/services/eventTypes';
 import type { TKLEventType } from '@/lib/schemas/eventType';
+import { ConfirmDialog } from '@/components/admin/shared/ConfirmDialog';
 
 // Sortable row 
 
@@ -109,6 +110,7 @@ export function EventTypesContent() {
   const [toggling, setToggling] = useState<Record<string, boolean>>({});
   const [deleteTarget, setDeleteTarget] = useState<TKLEventType | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -128,20 +130,29 @@ export function EventTypesContent() {
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    setItems((prev) => {
-      const oldIndex = prev.findIndex((i) => i.id === active.id);
-      const newIndex = prev.findIndex((i) => i.id === over.id);
-      const reordered = arrayMove(prev, oldIndex, newIndex);
-      void reorderEventTypes(reordered.map((i) => i.id));
-      return reordered;
+    // Skrivningen utanför updatern (StrictMode kör updaters två gånger); rulla tillbaka vid fel
+    const previous = items;
+    const reordered = arrayMove(
+      items,
+      items.findIndex((i) => i.id === active.id),
+      items.findIndex((i) => i.id === over.id),
+    );
+    setItems(reordered);
+    setActionError(null);
+    reorderEventTypes(reordered.map((i) => i.id)).catch(() => {
+      setItems(previous);
+      setActionError('Kunde inte spara ordningen. Försök igen.');
     });
-  }, []);
+  }, [items]);
 
   const handleToggle = useCallback(async (item: TKLEventType) => {
+    setActionError(null);
     setToggling((t) => ({ ...t, [item.id]: true }));
     try {
       await toggleEventTypePublished(item.id);
       setItems((all) => all.map((e) => (e.id === item.id ? { ...e, published: !e.published } : e)));
+    } catch {
+      setActionError('Kunde inte ändra publiceringsstatus. Försök igen.');
     } finally {
       setToggling((t) => ({ ...t, [item.id]: false }));
     }
@@ -149,11 +160,15 @@ export function EventTypesContent() {
 
   const handleDelete = useCallback(async () => {
     if (!deleteTarget) return;
+    setActionError(null);
     setDeleting(true);
     try {
       await deleteEventType(deleteTarget.id);
       setItems((all) => all.filter((e) => e.id !== deleteTarget.id));
       setDeleteTarget(null);
+    } catch {
+      setDeleteTarget(null);
+      setActionError('Kunde inte ta bort eventtypen. Försök igen.');
     } finally {
       setDeleting(false);
     }
@@ -170,6 +185,10 @@ export function EventTypesContent() {
           + Ny eventtyp
         </Link>
       </div>
+
+      {actionError && (
+        <p className="text-xs text-[oklch(65%_0.2_25)]" role="alert">{actionError}</p>
+      )}
 
       {loading && <p className="text-sm text-[oklch(55%_0.02_265)]">Laddar…</p>}
       {error && (
@@ -225,30 +244,14 @@ export function EventTypesContent() {
         </DndContext>
       )}
 
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-[oklch(12%_0.01_265)] border border-[oklch(25%_0.015_265)] rounded-2xl p-6 max-w-sm w-full mx-4 space-y-4">
-            <p className="text-sm text-[oklch(88%_0.01_265)]">
-              Ta bort <strong>{deleteTarget.name}</strong>? Åtgärden kan inte ångras.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
-              >
-                {deleting ? 'Tar bort…' : 'Ta bort'}
-              </button>
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-lg text-sm font-semibold text-[oklch(65%_0.02_265)] hover:text-[oklch(80%_0.01_265)] transition-colors"
-              >
-                Avbryt
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Ta bort eventtyp?"
+        description={deleteTarget ? `"${deleteTarget.name}" tas bort permanent och kan inte återställas.` : ''}
+        confirmLabel={deleting ? 'Tar bort…' : 'Ta bort'}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { JobCardSkeleton } from '@/components/ui/JobCardSkeleton';
 import { CareerDrawer } from '@/components/ui/CareerDrawer';
 import { CareerFilterPanel } from '@/components/ui/CareerFilterPanel';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import type { TKLCareer, CareerType } from '@/lib/schemas/career';
+import type { TKLCareer } from '@/lib/schemas/career';
 // Service-lagret importeras dynamiskt i effekterna — statisk import drar in
 // Firestore-SDK:t (~145 kB gzip) i sidans hydration-bundle och försämrar LCP.
 import { useDrawerUrl } from '@/lib/hooks/useDrawerUrl';
@@ -24,7 +24,6 @@ import {
   deriveOptions, facetCounts, activeFilterCount, type CareerFilters,
 } from '@/lib/careerFilters';
 import { capture } from '@/lib/analytics';
-import { toJsonLd } from '@/lib/json-ld';
 
 const PAGE_SIZE = 20;
 
@@ -47,7 +46,8 @@ export function CareerContent() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Felets typ i state — texten härleds vid render så den följer språkbyte
+  const [error, setError] = useState<'offline' | 'generic' | null>(null);
   const [fetchKey, setFetchKey] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
 
@@ -201,6 +201,7 @@ export function CareerContent() {
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
+    setError(null);
 
     import('@/lib/services/career')
       .then((m) => m.getPublishedCareer())
@@ -214,7 +215,7 @@ export function CareerContent() {
         if (isMounted) {
           console.error(err);
           const isOffline = err?.code === 'unavailable' || !navigator.onLine;
-          setError(isOffline ? opportunity.errorOffline : opportunity.error);
+          setError(isOffline ? 'offline' : 'generic');
           setLoading(false);
         }
       });
@@ -222,7 +223,7 @@ export function CareerContent() {
     return () => {
       isMounted = false;
     };
-  }, [opportunity.error, fetchKey]);
+  }, [fetchKey]);
 
   const filteredItems = useMemo(() => applyFilters(careerItems, filters), [careerItems, filters]);
   const options = useMemo(() => deriveOptions(careerItems), [careerItems]);
@@ -241,46 +242,6 @@ export function CareerContent() {
   if (filters.location) activeChips.push({ key: 'location', label: filters.location, clear: { location: '' } });
   if (filters.q.trim()) activeChips.push({ key: 'q', label: `“${filters.q.trim()}”`, clear: { q: '' } });
 
-  const jobSchemaList = careerItems.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Lediga tjänster & exjobb via TKL NEXUS',
-    url: 'https://tklnexus.se/career',
-    itemListElement: careerItems.map((opp, index) => {
-      const employmentTypeMap: Record<CareerType, string> = {
-        jobb: 'FULL_TIME',
-        exjobb: 'INTERN',
-        sommarjobb: 'TEMPORARY',
-        praktik: 'INTERN',
-        trainee: 'FULL_TIME',
-      };
-      return {
-        '@type': 'ListItem',
-        position: index + 1,
-        item: {
-          '@type': 'JobPosting',
-          title: opp.title,
-          description: opp.description ?? `${opp.type} hos ${opp.company} i ${opp.location}`,
-          datePosted: opp.createdAt,
-          ...(opp.deadline ? { validThrough: opp.deadline } : {}),
-          employmentType: employmentTypeMap[opp.type] ?? 'FULL_TIME',
-          hiringOrganization: {
-            '@type': 'Organization',
-            name: opp.company,
-          },
-          jobLocation: {
-            '@type': 'Place',
-            address: {
-              '@type': 'PostalAddress',
-              addressLocality: opp.location || 'Luleå',
-              addressCountry: 'SE',
-            },
-          },
-          ...(opp.applyUrl ? { url: opp.applyUrl } : {}),
-        },
-      };
-    }),
-  } : null;
 
   const panel = (
     <CareerFilterPanel
@@ -296,12 +257,6 @@ export function CareerContent() {
 
   return (
     <>
-      {jobSchemaList && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: toJsonLd(jobSchemaList) }}
-        />
-      )}
       {/* HERO SECTION — kompakt så att annonserna syns ovanför vikningen */}
       <section
         ref={heroRef}
@@ -489,7 +444,7 @@ export function CareerContent() {
               {error && !loading && (
                 <div className="flex justify-center py-16" role="alert">
                   <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center max-w-md flex flex-col items-center gap-4">
-                    <p className="text-red-400 light:text-red-700 font-medium">{error}</p>
+                    <p className="text-red-400 light:text-red-700 font-medium">{error === 'offline' ? opportunity.errorOffline : opportunity.error}</p>
                     <button
                       type="button"
                       onClick={() => { setError(null); setLoading(true); setFetchKey((k) => k + 1); }}

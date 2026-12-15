@@ -91,29 +91,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
-
-    async function run() {
-      try {
-        const data = await withFetchTimeout(fetchAll(), 5000);
-        if (!cancelled) setValue(data);
-      } catch {
-        await new Promise<void>(r => { retryTimer = setTimeout(r, 1000); });
-        if (cancelled) return;
-        try {
-          const data = await withFetchTimeout(fetchAll(), 8000);
-          if (!cancelled) setValue(data);
-        } catch {
-          // keep null values — consumers use i18n fallbacks
-        }
-      }
-    }
-
-    run();
-    return () => {
-      cancelled = true;
-      clearTimeout(retryTimer);
-    };
+    // Varje get har egen timeout och allSettled rejectar aldrig — en yttre kort race
+    // kastade bara bort pågående svar och dubblade läsningarna på segt nät.
+    withFetchTimeout(fetchAll(), 15000)
+      .then((data) => { if (!cancelled) setValue(data); })
+      .catch(() => { /* behåll null — konsumenter använder i18n-fallbacks */ });
+    return () => { cancelled = true; };
   }, []);
 
   return (

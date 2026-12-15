@@ -15,6 +15,8 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
+  // Regeltesterna kräver Firestore-emulatorn — körs via npm run test:rules
+  testIgnore: '**/rules/**',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // 1 lokal retry — testerna går mot live Firestore; transienta fetch-timeouts
@@ -40,8 +42,10 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Rena Node-tester körs en gång, inte per enhet
+    { name: 'unit', testMatch: /unit\/.*\.spec\.ts/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: ['**/rules/**', '**/unit/**'] },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: ['**/rules/**', '**/unit/**'] },
   ],
 
   webServer: {

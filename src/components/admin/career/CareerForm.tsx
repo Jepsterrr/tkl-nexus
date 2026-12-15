@@ -207,7 +207,7 @@ export function CareerForm({ mode, initialData }: CareerFormProps) {
               </div>
               <div>
                 <label htmlFor="cf-title-en" className={labelCls}>Titel (en, valfritt)</label>
-                <input id="cf-title-en" type="text" value={titleEn}
+                <input id="cf-title-en" type="text" maxLength={120} value={titleEn}
                   onChange={e => setTitleEn(e.target.value)} className={inputCls} />
               </div>
             </div>
@@ -364,13 +364,13 @@ export function CareerForm({ mode, initialData }: CareerFormProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="cf-start-date" className={labelCls}>Startperiod (sv, valfritt)</label>
-                <input id="cf-start-date" type="text" value={startDate}
+                <input id="cf-start-date" type="text" maxLength={120} value={startDate}
                   onChange={e => setStartDate(e.target.value)}
                   placeholder="t.ex. VT26" className={inputCls} />
               </div>
               <div>
                 <label htmlFor="cf-start-date-en" className={labelCls}>Startperiod (en, valfritt)</label>
-                <input id="cf-start-date-en" type="text" value={startDateEn}
+                <input id="cf-start-date-en" type="text" maxLength={120} value={startDateEn}
                   onChange={e => setStartDateEn(e.target.value)}
                   placeholder="e.g. Spring 2026" className={inputCls} />
               </div>

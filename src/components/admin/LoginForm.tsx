@@ -21,8 +21,14 @@ export function LoginForm({ onSuccess, errorOverride }: LoginFormProps) {
       try {
         await signInAdmin(email, password);
         onSuccess();
-      } catch {
-        setError('Felaktiga inloggningsuppgifter.');
+      } catch (err) {
+        // Låsning/nätverksfel får inte se ut som fel lösenord — då försöker admin igen och förlänger låsningen
+        const code = (err as { code?: string }).code;
+        setError(
+          code === 'auth/too-many-requests' ? 'För många försök. Vänta en stund och försök igen.'
+          : code === 'auth/network-request-failed' ? 'Nätverksfel. Kontrollera anslutningen.'
+          : 'Felaktiga inloggningsuppgifter.'
+        );
       }
     });
   }

@@ -25,7 +25,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>('sv');
 
   useEffect(() => {
-    const stored = localStorage.getItem('tkl-locale') as Locale | null;
+    // localStorage kastar när webbplatsdata är blockerad — språket ska ändå fungera
+    let stored: Locale | null = null;
+    try { stored = localStorage.getItem('tkl-locale') as Locale | null; } catch {}
     if (stored && ['sv', 'en'].includes(stored)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLocaleState(stored);
@@ -34,7 +36,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
-    localStorage.setItem('tkl-locale', l);
+    try { localStorage.setItem('tkl-locale', l); } catch {}
   }, []);
 
   // Memoiserat värde — annars omrenderas alla konsumenter vid varje render

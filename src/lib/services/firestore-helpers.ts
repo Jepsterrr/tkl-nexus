@@ -104,9 +104,16 @@ export async function getDocsWithCacheStrategy(
       return snap;
     }
   }
-  const snap = await withFetchTimeout(getDocsFromServer(q));
-  void markCacheFresh(key, scope);
-  return snap;
+  try {
+    const snap = await withFetchTimeout(getDocsFromServer(q));
+    void markCacheFresh(key, scope);
+    return snap;
+  } catch (err) {
+    // Offline/segt nät: visa hellre cachad lista än felvy
+    const cached = await getDocsFromCache(q).catch(() => null);
+    if (cached && !cached.empty) return cached;
+    throw err;
+  }
 }
 
 /**

@@ -19,7 +19,7 @@ service cloud.firestore {
     // måste ha rätt typ (fel typ gör att dokument tyst försvinner ur
     // range-queries).
     function isHttpUrlOrEmpty(v) {
-      return v is string && (v == '' || v.matches('https?://.*'));
+      return v is string && (v == '' || v.lower().matches('https?://.*'));
     }
 
     // Rules kan inte loopa — sectionLinks är maxad till 4 poster och rullas ut.
