@@ -1,6 +1,6 @@
 /**
  * Stämplar om alla <lastmod> i public/sitemap.xml till dagens datum (UTC).
- * Körs i deploy-workflowen före `firebase deploy` — sajten är helstatisk och
+ * Körs i deploy.yml och seo-refresh.yml före `firebase deploy` — sajten är helstatisk och
  * innehållet uppdateras per deploy, så deploy-datumet är rätt färskhetssignal.
  * Kör aldrig detta lokalt i vanliga fall (skapar bara diff-brus).
  */

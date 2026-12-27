@@ -9,7 +9,7 @@ const ACCENT_TEXT: Record<string, string> = {
 };
 
 // Rå sektionshex som text är oläslig (marinblå #172191 ~1,3:1 på mörk bg, gul faller i
-// ljust tema) — blanda mot --hero-text, samma princip som EventCards sectionText.
+// ljust tema) — blanda mot --hero-text, samma princip som sectionText i EventsContent.
 const safeText = (color: string) => ACCENT_TEXT[color] ?? `color-mix(in srgb, ${color} 45%, var(--hero-text))`;
 
 interface FilterTabProps {

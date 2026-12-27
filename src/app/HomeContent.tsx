@@ -1,5 +1,8 @@
 'use client';
 
+// Startsidan (/) — renderas av src/app/page.tsx som äger metadata. Läser ingen
+// Firestore-kollektion direkt; hero-fotot kommer från settings/hero-images via SettingsProvider.
+
 import { useRef } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -68,6 +71,7 @@ export function HomeContent() {
   const floatY = useTransform(scrollYProgress, [0, 1], ['0%', shouldReduceMotion ? '0%' : '-25%']);
 
   const { heroImages } = useSettings();
+  // Admin-uppladdat foto (Cloudinary) om satt, annars statisk SVG i public/ — samma mönster på alla hero-sidor.
   const bgUrl = heroImages?.homeUrl || '/images/heroes/home.svg';
   const imgLoaded = useImageLoad(bgUrl);
 
@@ -98,6 +102,7 @@ export function HomeContent() {
       linkHref: '/students/deals',
     },
   ];
+  // Deals-kortet döljs medan DEALS_ENABLED (src/lib/features.ts) är false; gridet nedan anpassar kolumnerna efter antalet.
   const FEATURES = ALL_FEATURES.filter((f) => DEALS_ENABLED || f.linkHref !== '/students/deals');
 
   return (

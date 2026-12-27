@@ -9,6 +9,7 @@ import { waitForAppReady, hasData } from './helpers';
 
 test.describe('Career-drawer', () => {
   test('öppnar via kort, synkar URL, stängs med Escape', async ({ page }) => {
+    // Startsidan först så att det finns en historikpost att gå Bakåt till i slutet
     await page.goto('/');
     await page.goto('/career');
     await waitForAppReady(page);

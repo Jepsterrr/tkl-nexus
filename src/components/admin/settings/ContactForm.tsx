@@ -8,6 +8,8 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 import { inputCls, labelCls } from '@/components/admin/shared/formStyles';
 
+// /admin/settings/contact — kontaktuppgifter i settings/contact (Footer, /about,
+// /corporate/post). Tomt fält skickas som undefined och raderas i Firestore.
 export function ContactForm() {
   const [email,     setEmail]     = useState('');
   const [linkedin,  setLinkedin]  = useState('');

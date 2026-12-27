@@ -17,7 +17,11 @@ import { capture } from '@/lib/analytics';
 
 type ViewMode = 'icon' | 'detail';
 
-// Deals Page Content
+/**
+ * /students/deals — kårförmåner ur Firestore-kollektionen `deals` (published == true).
+ * Detaljvy i DealDrawer, URL-synkad via ?id=<dealId> (useDrawerUrl) så att direktlänkar
+ * och Bakåt/Framåt fungerar. Sidan är dold i navigationen medan DEALS_ENABLED är false.
+ */
 export function DealsContent() {
   const { t } = useLanguage();
   const { deals } = t;
@@ -91,7 +95,7 @@ export function DealsContent() {
       .catch(() => clearId());
   }, [clearId]); // clearId är stabil — kör i praktiken bara vid mount
 
-  // Browser back/forward
+  // Browser back/forward — slår först upp i redan hämtade deals för att spara en Firestore-läsning
   useEffect(() => {
     const handler = () => {
       const params = new URLSearchParams(window.location.search);
@@ -105,7 +109,7 @@ export function DealsContent() {
     return () => window.removeEventListener('popstate', handler);
   }, [allDeals]);
 
-  // Hämta deals från Firestore (klientdriven)
+  // Hämta deals från Firestore (klientdriven); fetchKey bumpas av "Försök igen"-knappen
   useEffect(() => {
     let isMounted = true;
     setLoading(true);

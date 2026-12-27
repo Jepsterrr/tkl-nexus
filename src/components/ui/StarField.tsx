@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
+// Twinklande stjärnhimmel (canvas) bakom startsidans hero (HomeContent.tsx).
+// Bara i mörkt tema; pausas utanför viewport och ritas statiskt vid reduced motion.
+
 interface Star {
   x: number;
   y: number;
@@ -37,6 +40,7 @@ export function StarField() {
 
     const regenerate = () => {
       const r = canvas.getBoundingClientRect();
+      // Max 2× — 3×-skärmar ger annars en onödigt stor bitmapp att rita om varje frame
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width;
       h = r.height;

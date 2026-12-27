@@ -1,3 +1,6 @@
+// /career — Server Component: metadata + JSON-LD. Annonserna hämtas på klienten i CareerContent.
+// career-jsonld.json genereras vid byggtid av scripts/generate-seo-data.mjs (npm run seo:generate);
+// tom lista → ingen ItemList-script renderas.
 import { Metadata } from 'next';
 import { toJsonLd } from '@/lib/json-ld';
 import careerJsonLd from '@/lib/generated/career-jsonld.json';

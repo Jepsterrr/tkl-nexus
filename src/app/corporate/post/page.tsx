@@ -1,3 +1,4 @@
+// /corporate/post — Server Component: metadata + breadcrumb-JSON-LD. Formuläret ligger i PostContent.
 import type { Metadata } from 'next';
 import { toJsonLd } from '@/lib/json-ld';
 import { PostContent } from './PostContent';

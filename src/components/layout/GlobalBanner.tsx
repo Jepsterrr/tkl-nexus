@@ -3,6 +3,7 @@
 import { useSettings } from "@/components/providers/SettingsProvider";
 import { usePathname } from "next/navigation";
 
+// Sajtövergripande meddelande som admin slår på i settings/banner (via SettingsProvider).
 export function GlobalBanner() {
   const { banner } = useSettings();
   const pathname = usePathname();

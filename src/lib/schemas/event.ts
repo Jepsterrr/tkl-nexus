@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Section enum
+// Arrangerande sektion; 'general' = kårgemensamt
 export const SectionSchema = z.enum(['data', 'geo', 'i', 'maskin', 'general']);
 export type Section = z.infer<typeof SectionSchema>;
 

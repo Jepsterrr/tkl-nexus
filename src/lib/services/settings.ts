@@ -21,6 +21,9 @@ import {
   TimelineItemDataSchema,     type TimelineItemData,
 } from '@/lib/schemas/settings';
 
+// Sidinnehåll som admin kan redigera: ett dokument per område i `settings/`
+// (stats, contact, about, services, links, banner, hero-images) plus
+// subkollektionen settings/timeline/items. Läses publikt via SettingsProvider.
 const bump = () =>
   void bumpCacheVersion('settings').catch(e => console.warn('[cache] bump failed:', e));
 

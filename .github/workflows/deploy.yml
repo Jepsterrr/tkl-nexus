@@ -5,8 +5,9 @@
 # (`firebase deploy --only firestore`) eftersom regeländringar är sällsynta
 # och känsliga.
 #
-# Kräver repository secret FIREBASE_SERVICE_ACCOUNT (utöver NEXT_PUBLIC_*-
-# secrets som E2E-workflowen redan använder):
+# Kräver samma NEXT_PUBLIC_*-secrets som E2E-workflowen, plus
+# NEXT_PUBLIC_POSTHOG_KEY/_HOST/_DASHBOARD_URL (bakas in i bygget) och
+# FIREBASE_SERVICE_ACCOUNT:
 #   1. Google Cloud Console → IAM & Admin → Service Accounts (projekt tkl-nexus)
 #      → Create service account → ge rollen "Firebase Hosting Admin" +
 #      "Service Usage Consumer". (Rollen "Firebase Admin" fungerar också men

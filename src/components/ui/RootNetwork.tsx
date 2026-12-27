@@ -1,5 +1,10 @@
 'use client';
 
+// Startsidans navigationsträd: NEXUS-hubben → Studenter/Företag → undersidor.
+// Laddas via next/dynamic i HomeContent.tsx (strängarna kommer därifrån via i18n).
+// SVG-linjerna byggs från uppmätta kortpositioner (getBoundingClientRect) och ritas
+// upp med CSS-animationerna .rn-* i globals.css. Desktop och mobil har separata träd.
+
 import { useRef, useEffect, useState, useCallback, useMemo, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { capture } from '@/lib/analytics';
@@ -134,7 +139,8 @@ function stubAngle(range: readonly [number, number], i: number, n: number): numb
   return range[0] + (range[1] - range[0]) * (i / (n - 1));
 }
 
-// Desktop row stagger (index-based; arrays sized for max 3 children per branch)
+// Desktop row stagger (index-based; arrays sized for max 3 children per branch).
+// *_PT = paddingTop i px per kort, *_DELAY = kortets in-tonings-delay i s
 const S_PT    = [0, 40, 16] as const;
 const S_DELAY = [1.10, 1.20, 1.30] as const;
 const C_PT    = [24, 0, 20] as const;
@@ -150,9 +156,11 @@ function subscribeSm(cb: () => void) {
   return () => mq.removeEventListener('change', cb);
 }
 const getSm = () => window.matchMedia(SM_QUERY).matches;
+// Krävs av useSyncExternalStore; i praktiken oanvänd eftersom komponenten laddas med ssr: false
 const getSmServer = () => true;
 
-// Sista uppritningen klar (s): desktop-stubbar 1.70 + 2·0.07 + 0.22, mobil-prick 0.53 + 0.28
+// Sista uppritningen klar (s): desktop-stubbar 1.70 + 2·0.07 + 0.22, mobil-prick 0.53 + 0.28.
+// Håll i synk med delay/dur i desktopLayers/mobileLayers nedan.
 const DRAW_END_DESKTOP = 2.2;
 const DRAW_END_MOBILE = 0.9;
 
@@ -341,7 +349,6 @@ export function RootNetwork({
   const bloomO = isLight ? 0.22 : 0.14;
   const stubO  = isLight ? 0.16 : 0.10;
 
-  // Refs
   const containerRef = useRef<HTMLDivElement>(null);
   const hubRef       = useRef<HTMLDivElement>(null);
   const sParentRef   = useRef<HTMLDivElement>(null);
@@ -372,7 +379,6 @@ export function RootNetwork({
   const mSRefs = [mSC0, mSC1, mSC2];
   const mCRefs = [mCC0, mCC1, mCC2];
 
-  // State
   const [geo, setGeo]      = useState<Geometry | null>(null);
   const [mobileGeo, setMobileGeo] = useState<MobileGeometry | null>(null);
   const isInView           = useInView(inViewRef, { once: true, margin: '-50px' });
@@ -496,7 +502,7 @@ export function RootNetwork({
     const mCJunc: Vec = { x: cPB.x, y: cPB.y + (cAvgY - cPB.y) * 0.40 };
 
     const cr = c.getBoundingClientRect();
-    if (cr.width === 0) return; // container is CSS-hidden on desktop (sm:hidden)
+    if (cr.width === 0) return; // containern är dold (sm:hidden), t.ex. precis vid brytpunktsbyte
     const next: MobileGeometry = {
       svgW: cr.width, svgH: cr.height,
       hubBottom: hubB,
@@ -537,7 +543,8 @@ export function RootNetwork({
     return () => clearTimeout(t);
   }, [isInView, isDesktop]);
 
-  // Destination data
+  // Destination data — max 3 per gren (ref-slots och S_PT/C_PT är dimensionerade för 3).
+  // Deals-kortet styrs av DEALS_ENABLED i src/lib/features.ts.
   const STUDENT_DESTS = useMemo<Dest[]>(() => [
     { href: '/career',         label: subCareerLabel, desc: subCareerDesc, Icon: Briefcase,    hex: '#3B82F6' },
     { href: '/events',         label: subEventsLabel, desc: subEventsDesc, Icon: CalendarDays, hex: '#8B5CF6' },

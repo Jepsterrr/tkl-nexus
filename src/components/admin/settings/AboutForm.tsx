@@ -8,6 +8,9 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 import { inputCls, labelCls } from '@/components/admin/shared/formStyles';
 
+// /admin/settings/about — texter i settings/about (visas på /about och i Footer).
+// Tomt fält skickas som undefined och raderas då i Firestore (makeSettingsIO i
+// src/lib/services/settings.ts). Campus-fotot i samma dokument ägs av MediaForm.
 const subHdCls = 'text-[10px] font-semibold text-[oklch(38%_0.02_265)] uppercase tracking-widest mt-6 mb-3';
 
 export function AboutForm() {

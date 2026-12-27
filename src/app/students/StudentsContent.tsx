@@ -27,7 +27,7 @@ export function StudentsContent() {
   const heroRef = useRef<HTMLElement>(null);
   const scrollContainer = useScrollContainer();
 
-  // Parallax scroll for hero orb
+  // Parallax för hero-texten (båda kolumnerna) — nollad vid prefers-reduced-motion
   const { scrollYProgress } = useScroll({
     target: heroRef,
     container: scrollContainer,

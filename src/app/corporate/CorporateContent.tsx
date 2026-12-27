@@ -41,6 +41,7 @@ export function CorporateContent() {
   const bgUrl = heroImages?.corporateUrl || '/images/heroes/corporate.svg';
   const imgLoaded = useImageLoad(bgUrl);
 
+  // Siffrorna redigeras i admin (settings/stats); '1 600+' bör hållas i synk med metadata i corporate/page.tsx, post/page.tsx och services/page.tsx.
   const members = stats?.members ?? '1 600+';
   // Antal sektioner kommer enbart från admin (settings/stats) — en hårdkodad
   // fallback motsade admin-värdet. Saknas det visas statistiken inte alls.
@@ -50,6 +51,7 @@ export function CorporateContent() {
     ...(stats?.sections ? [{ value: stats.sections, label: corporate.stats.sections }] : []),
   ];
 
+  // Titlar/beskrivningar kan överskrivas per språk i admin (settings/services); i18n är reserv.
   const SERVICES = [
     {
       title: (locale === 'sv' ? services?.eventsTitleSv : services?.eventsTitleEn) ?? corporate.services.events.title,

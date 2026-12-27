@@ -10,11 +10,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 };
 
-// Initialize Firebase (Singleton pattern for Next.js)
+// getApps()-kollen: modulen kan utvärderas flera gånger (HMR) — återanvänd appen.
 // OBS: Auth initieras i firebase-auth.ts (enbart admin-vägar) — importera
 // den ALDRIG härifrån till publika sidor. Storage används inte (Cloudinary).
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
+// Persistent IndexedDB-cache (delad mellan flikar) — förutsättningen för
+// cacheVersion-strategin i services/cacheVersion.ts. initializeFirestore kastar
+// om Firestore redan initierats (HMR); då används befintlig instans.
 let db: Firestore;
 try {
   db = initializeFirestore(app, {

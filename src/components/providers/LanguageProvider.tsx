@@ -22,6 +22,8 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
+  // Servern renderar alltid 'sv'; sparat språk ('tkl-locale') läses först efter
+  // mount, så en engelsk besökare ser svensk text en kort stund vid laddning.
   const [locale, setLocaleState] = useState<Locale>('sv');
 
   useEffect(() => {

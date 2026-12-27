@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Kollektionen `products`: kårens tjänster/paket för företag, visas på
+// /corporate/services. `order` sätts i steg om 10 (se services/products.ts).
+
 export const TKLProductSchema = z.object({
   id: z.string(),
   name: z.string(),

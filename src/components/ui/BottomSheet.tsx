@@ -29,6 +29,7 @@ const isFocusable = (el: HTMLElement | null): el is HTMLElement =>
  * Mobil bottom-sheet. Native <dialog> + showModal(): inert bakgrund, fokusfälla,
  * Esc och mobilens bakåtgest (cancel-eventet) sköts av plattformen.
  * Döljs från lg och uppåt (föräldern stänger den vid resize).
+ * Används för mobilfiltren i CareerContent.tsx.
  */
 export function BottomSheet({ open, onClose, title, closeLabel, children, footer, fallbackFocus }: BottomSheetProps) {
   const reduce = useReducedMotion();

@@ -1,5 +1,10 @@
 'use client';
 
+// Inlämningsformulär för företag (annons/event/deal). Skriver INGET till Firestore —
+// submit bygger ett mailto-mail till kårens adress (settings/contact.email) med fälten
+// namngivna som i Firestore-schemat, och en admin lägger sedan in posten manuellt.
+// Sidans egen Firestore-läsning är eventtyperna (settings/eventTypes/items) i Event-fliken.
+
 import { useState, useEffect, useRef } from 'react';
 import { capture } from '@/lib/analytics';
 import Link from 'next/link';
@@ -224,6 +229,7 @@ export function PostContent() {
   const cp = t.corporatePost;
   const colors = ACCENT_COLOR_MAP['blue'];
   const { contact } = useSettings();
+  // Fallback tills settings/contact laddats (eller om dokumentet saknas)
   const recipientEmail = contact?.email ?? 'ao@teknologkaren.se';
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('opportunity');
@@ -246,6 +252,8 @@ export function PostContent() {
   const [selectedEventTypeId, setSelectedEventTypeId] = useState('');
   const successRef = useRef<HTMLDivElement>(null);
 
+  // Eventtyper hämtas lazy första gången Event-fliken öppnas, sedan aldrig igen
+  // (eventTypesLoaded). eventTypesKey bumpas av "Försök igen" efter fel.
   useEffect(() => {
     if (activeTab !== 'event' || eventTypesLoaded.current) return;
     let active = true;
@@ -499,11 +507,12 @@ export function PostContent() {
         </div>
       </section>
 
-      {/* TAB NAVIGATION — sticky (aktiv sedan <main> fick overflow-x: clip). Desktop-navbaren
-          (lg+) slutar ~98px ned, så flikraden behöver större offset där än --navbar-height. */}
+      {/* TAB NAVIGATION — sticky (fungerar för att <main> har overflow-x: clip, se layout.tsx).
+          Offseten följer --navbar-height (72px mobil, 98px lg, globals.css). data-sticky-subnav
+          ger extra scroll-padding-top i globals.css så att fokuserade fält inte hamnar under raden. */}
       <div
         data-sticky-subnav
-        className="sticky top-(--navbar-height) lg:top-22 z-20 py-4 px-4 sm:px-6 lg:px-8"
+        className="sticky top-(--navbar-height) z-20 py-4 px-4 sm:px-6 lg:px-8"
         style={{
           background: 'var(--cosmic-bg)',
           borderBottom: '1px solid var(--glass-border-subtle)',
@@ -570,6 +579,7 @@ export function PostContent() {
             id={`panel-${activeTab}`}
             aria-labelledby={`tab-${activeTab}`}
           >
+            {/* ph-no-capture: PostHog fångar inte formulärets innehåll (kontaktuppgifter) */}
             <div
               className="ph-no-capture rounded-3xl p-6 sm:p-8 space-y-8"
               style={{
@@ -629,7 +639,6 @@ export function PostContent() {
                 </div>
               </fieldset>
 
-              {/* Divider */}
               <div style={{ borderTop: '1px solid var(--glass-border-subtle)' }} aria-hidden="true" />
 
               {/* Opportunity form */}

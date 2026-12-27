@@ -10,6 +10,9 @@ import { deleteFromCloudinary } from '@/lib/services/cloudinary';
 import { DealFormSchema } from '@/lib/schemas/deal';
 import type { TKLDeal, DealFormData } from '@/lib/schemas/deal';
 
+// Skapa/redigera deal i deals/ — används av /admin/deals/new och
+// /admin/deals/edit?id=… (som hämtar initialData). Logotypen laddas upp till
+// Cloudinary; cloudinaryPublicId sparas så bilden kan raderas senare.
 interface DealFormProps {
   mode: 'create' | 'edit';
   initialData?: TKLDeal;
@@ -68,7 +71,7 @@ export function DealForm({ mode, initialData }: DealFormProps) {
       }
       setErrors(fieldErrors);
       // Fokusera första felfältet — annars händer "ingenting" hörbart för
-      // skärmläsaranvändare när submit misslyckas.
+      // skärmläsaranvändare när submit misslyckas. Nyckelordningen = DOM-ordningen.
       const fieldIds: Partial<Record<keyof DealFormData, string>> = {
         company: 'df-company',
         title: 'df-title',

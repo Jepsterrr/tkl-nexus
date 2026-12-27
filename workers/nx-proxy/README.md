@@ -19,5 +19,10 @@ Sätt sedan `NEXT_PUBLIC_POSTHOG_HOST=https://tkl-nx.tklnexus.workers.dev` i
 `.env.local` och som GitHub-secret, och deploya sajten. `ui_host` ska förbli
 `https://eu.posthog.com`.
 
-Byts Worker-URL:en måste CSP:n uppdateras i både `next.config.ts` och
-`firebase.json` (paritetstestet fångar om de skiljer sig).
+Byts Worker-URL:en måste CSP:n (`script-src` + `connect-src`) uppdateras i
+både `next.config.ts` och `firebase.json` (paritetstestet
+`e2e/unit/security-headers-parity.spec.ts` fångar om de skiljer sig).
+
+Workern deployas bara manuellt med `wrangler deploy` — den ingår inte i
+GitHub Actions. Ingen PostHog-hemlighet behövs i Workern: den vidarebefordrar
+bara trafik och tar bort sajtens cookies innan anropet når PostHog.

@@ -8,8 +8,14 @@ import { useHideNavbarWhileOpen } from '@/components/providers/NavbarStateProvid
 import type { TKLEvent, Section } from '@/lib/schemas/event';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
+// Detaljpanel för ett event på /events — både kårens egna (Firestore `events`) och
+// LUDD-campusevent. EventsContent äger state och ?id=-URL-synken. Struktur och
+// a11y-logik speglar CareerDrawer/DealDrawer — ändra i alla tre.
+
+// Kopia av typen i EventsContent: source 'ludd' = event från LUDD-API:t med extern länk
 type ExtendedEvent = TKLEvent & { externalUrl?: string; source?: 'ludd' };
 
+// Måste hållas i synk med SECTION_COLORS/SECTION_LOGOS i EventsContent.tsx
 const SECTION_COLORS: Record<Section, string> = {
   data: '#f7cf3b',
   geo: '#858585',
@@ -82,7 +88,7 @@ export function EventDrawer({ event, onClose }: EventDrawerProps) {
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
 
-  // Sätt fokus på stäng-knapp när drawer öppnas
+  // Fokus till stäng-knappen vid öppning och vid byte av event
   useEffect(() => {
     if (isOpen) closeButtonRef.current?.focus();
   }, [isOpen, event?.id]);
@@ -114,13 +120,13 @@ export function EventDrawer({ event, onClose }: EventDrawerProps) {
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen]);
 
+  // Navbaren (z-50) ligger över drawern (44/45) — dölj den tills exit-animationen är klar
   const releaseNavbar = useHideNavbarWhileOpen(isOpen);
 
   return (
     <AnimatePresence onExitComplete={releaseNavbar}>
       {isOpen && (
         <>
-          {/* Overlay */}
           <motion.div
             key="event-overlay"
             initial={{ opacity: 0 }}
@@ -133,7 +139,6 @@ export function EventDrawer({ event, onClose }: EventDrawerProps) {
             aria-hidden="true"
           />
 
-          {/* Drawer */}
           <motion.aside
             key="event-drawer"
             ref={drawerRef}

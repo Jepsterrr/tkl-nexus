@@ -9,6 +9,11 @@ import {
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase-auth';
 
+// Landningssida för admininbjudningar. Flöde: AdminsContent → sendInvite() i
+// src/lib/services/admins.ts skickar en e-postlänk till /verify → användaren
+// bekräftar sin e-post (Firebase kräver den för att slutföra länken) → väljer
+// lösenord via updatePassword. Admin-behörigheten är dokumentet i `admins`,
+// som skapas vid inbjudan — inte här.
 type Phase = 'loading' | 'confirm-email' | 'set-password' | 'error';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,6 +61,7 @@ export function VerifyContent() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError]   = useState('');
 
+  // Körs en gång vid mount; utan giltig inbjudningslänk i URL:en skickas man till /admin
   useEffect(() => {
     const href = window.location.href;
     if (!isSignInWithEmailLink(auth, href)) {

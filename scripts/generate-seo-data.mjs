@@ -38,7 +38,7 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-/** UTC-instansen för midnatt i Europe/Stockholm — speglar servicelagret. */
+/** UTC-instansen för midnatt i Europe/Stockholm — speglar startOfTodayStockholmIso i src/lib/services/firestore-helpers.ts. */
 function startOfTodayStockholmIso() {
   const now = new Date();
   const parts = new Intl.DateTimeFormat('sv-SE', {
@@ -63,7 +63,8 @@ async function fetchPublished(db, name) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
-// Ska spegla employmentTypeMap i src/app/career/CareerContent.tsx
+// career.type → schema.org employmentType. Nya typer i CareerTypeSchema (src/lib/schemas/career.ts) måste läggas till här
+// (okända faller tillbaka på FULL_TIME).
 const CAREER_EMPLOYMENT = { exjobb: 'INTERN', praktik: 'INTERN', trainee: 'FULL_TIME', jobb: 'FULL_TIME', sommarjobb: 'TEMPORARY' };
 
 function itemList(name, elements) {

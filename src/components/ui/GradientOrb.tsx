@@ -2,6 +2,11 @@
 
 import type { AccentColor } from '@/lib/types';
 
+// Dekorativ, blurrad färgklot-bakgrund (aria-hidden) i heros och sektioner.
+// Gotcha: animClass (orb-float i globals.css) animerar `transform` och ersätter då
+// inline-translate(-50%, -50%) — top/left anger alltså orbens hörn medan den animeras,
+// men dess mitt vid reduced motion (animationen stängs av) eller animClass="".
+
 interface GradientOrbProps {
   color: AccentColor;
   size?: number;

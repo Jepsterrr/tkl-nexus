@@ -2,6 +2,15 @@ import { doc, getDocFromServer, setDoc, serverTimestamp } from 'firebase/firesto
 import { db } from '@/lib/firebase';
 import { withFetchTimeout } from '@/lib/fetch-timeout';
 
+/**
+ * Cache-invalidering för publika läsningar (sparar Firestore-reads på Spark).
+ * Admin-skrivningar bumpar en tidsstämpel per CacheKey i settings/cacheVersion;
+ * klienten jämför den mot localStorage och läser från IndexedDB-cachen
+ * (firebase.ts) när inget ändrats. Används via getDocsWithCacheStrategy
+ * (firestore-helpers.ts) och getSettingsDoc (settings.ts). eventTypes och
+ * timeline delar nyckeln 'settings'.
+ */
+
 export type CacheKey = 'events' | 'career' | 'deals' | 'products' | 'settings';
 
 const TTL_MS = 60_000;
@@ -41,16 +50,16 @@ function getServerVersions(): Promise<Record<string, number> | null> {
   return versionsPromise;
 }
 
-/**
- * Jämför serverversionen mot localStorage.
- * Returnerar 'cache' om lokal data är färsk, 'server' annars.
- * Faller alltid tillbaka till 'server' vid nätverks- eller localStorage-fel.
- */
 // Färskhet lagras per query/dokument (scope): flera queries delar samma
 // serverversion, men en lyckad hämtning av en får inte göra en annan "färsk".
 const localKey = (key: CacheKey, scope?: string) =>
   scope ? `cacheVersion_${key}_${scope}` : `cacheVersion_${key}`;
 
+/**
+ * Jämför serverversionen mot localStorage.
+ * Returnerar 'cache' om lokal data är färsk, 'server' annars.
+ * Faller alltid tillbaka till 'server' vid nätverks- eller localStorage-fel.
+ */
 export async function getDataSource(key: CacheKey, scope?: string): Promise<'cache' | 'server'> {
   try {
     const versions = await getServerVersions();

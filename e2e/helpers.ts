@@ -55,12 +55,6 @@ export async function installTestClock(page: Page): Promise<void> {
 }
 
 /**
- * Filtrenas container på /career:sidopanelen (`complementary`) på desktop,
- * bottom-sheeten (`dialog`) på mobil — där sheeten först öppnas via "Filter"-knappen.
- * Locatorn är vald så att den bara matchar den synliga ytan (aldrig dubbletter
- * av reset-knappen etc. från tomt-state eller den dolda panelen).
- */
-/**
  * På mobil visas Filter-knappen bara när det finns annonser ELLER aktiva filter
  * ("Visar 0 av 0" + filter till tomma val är brus). Live-`career` kan vara tom,
  * så mobiltester som behöver sheeten seedar ett neutralt filter (org=company)
@@ -71,6 +65,12 @@ export function careerUrl(path: string, isMobile: boolean, seed = 'org=company')
   return path + (path.includes('?') ? '&' : '?') + seed;
 }
 
+/**
+ * Filtrens container på /career: sidopanelen (`complementary`) på desktop,
+ * bottom-sheeten (`dialog`) på mobil — där sheeten först öppnas via "Filter"-knappen.
+ * Locatorn är vald så att den bara matchar den synliga ytan (aldrig dubbletter
+ * av reset-knappen etc. från tomt-state eller den dolda panelen).
+ */
 export async function openCareerFilters(page: Page, isMobile: boolean): Promise<Locator> {
   if (!isMobile) return page.getByRole('complementary', { name: /^Filters?$/ });
   await page.getByRole('button', { name: /^Filters?(\s\(\d+\))?$/ }).click();

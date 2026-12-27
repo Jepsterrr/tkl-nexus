@@ -8,6 +8,8 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 import { inputCls, labelCls } from '@/components/admin/shared/formStyles';
 
+// /admin/settings/services — texterna på tjänstekorten på /corporate, sparas i
+// settings/services. Tomt fält skickas som undefined och raderas i Firestore.
 const cardHd = 'text-xs font-semibold text-[oklch(60%_0.02_265)] mt-6 mb-3';
 
 export function ServicesForm() {

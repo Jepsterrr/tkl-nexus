@@ -15,6 +15,10 @@ import {
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url';
 import { withFetchTimeout } from '@/lib/fetch-timeout';
 
+// Läser adminredigerbart innehåll ur Firestore-kollektionen `settings` (dokumenten
+// stats, contact, about, services, links, banner, hero-images) en gång per
+// sidladdning och delar det via context. Allt är null tills svaret kommit eller
+// om läsningen misslyckas — konsumenter måste ha en i18n-fallback.
 interface SettingsContextValue {
   stats:       StatsSettings       | null;
   contact:     ContactSettings     | null;

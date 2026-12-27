@@ -5,6 +5,8 @@ interface MegaStatProps {
   label: string;
   index: number;
 }
+// Renderar ett <dt>/<dd>-par och måste ligga i en <dl> (CorporateContent.tsx).
+// order-1/order-2 visar värdet överst men behåller dt före dd i DOM:en (giltig <dl>).
 export function MegaStat({ value, label, index }: MegaStatProps) {
   return (
     <motion.div

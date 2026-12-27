@@ -1,8 +1,11 @@
 # E2E + kvalitetsgrind för TKL Nexus.
 #
-# Körs på varje PR och push mot master:
-#   lint → produktionsbygge → Playwright (navigation, toggles, drawer,
-#   axe a11y-smoke, security headers) mot `next start`.
+# Körs på varje PR och push mot master, två parallella jobb:
+#   rules: Firestore-regeltester mot lokal emulator.
+#   e2e:   lint → produktionsbygge → vakt mot dynamiska routes → Playwright
+#          (navigation, toggles, drawer, axe a11y-smoke, security headers)
+#          mot `next start`.
+# Grön körning på master triggar deploy.yml.
 #
 # Kräver följande repository secrets (Settings → Secrets and variables →
 # Actions). Värdena finns i .env.local — Firebase-webconfig är publik
@@ -52,7 +55,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - name: Installera beroenden
         run: npm ci
@@ -76,6 +79,8 @@ jobs:
       NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
       NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
       NEXT_PUBLIC_CLOUDINARY_DELETE_URL: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_DELETE_URL }}
+      # Dummy-nyckel: utan nyckel initieras PostHog aldrig och samtyckestestet i
+      # e2e/cookie-consent.spec.ts skippas. Riktiga events kan inte nå projektet.
       NEXT_PUBLIC_POSTHOG_KEY: phc_e2e_dummy
 
     steps:

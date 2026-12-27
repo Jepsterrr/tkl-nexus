@@ -18,7 +18,7 @@ export const inputCls = [
   'focus:border-[oklch(55%_0.12_265)]',
 ].join(' ');
 
-/** StatsForm variant — adds tabular-nums for numeric inputs */
+/** Variant med tabular-nums för numeriska fält (StatsForm, TimelineForm). */
 export const inputClsNumeric = inputCls + ' font-variant-numeric tabular-nums';
 
 export const labelCls =

@@ -6,6 +6,10 @@ import { createProduct, updateProduct, getMaxOrderForCategory } from '@/lib/serv
 import type { TKLProductFormData, TKLProduct } from '@/lib/schemas/product';
 import { inputCls, labelCls, errorCls } from '@/components/admin/shared/formStyles';
 
+// Skapa/redigera produkt i products/ (visas på /corporate/services) — används av
+// /admin/products/new och /admin/products/edit?id=…. Ingen fältvalidering här:
+// createProduct/updateProduct kör Zod-parse, så ogiltig data blir ett generiskt sparfel.
+// HighlightListInput finns i en nästan identisk kopia i settings/EventTypeForm.tsx.
 interface ProductFormProps {
   initial?: TKLProduct;
 }
@@ -91,6 +95,8 @@ export function ProductForm({ initial }: ProductFormProps) {
   const prevCategory = useRef(form.category);
   const orderTouched = useRef(false);
 
+  // Ny produkt hamnar sist i sin kategori: förifyll order = högsta + 10,
+  // vid mount och igen när kategorin byts (effekten nedan).
   useEffect(() => {
     if (!isNew) return;
     getMaxOrderForCategory(form.category)

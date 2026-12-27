@@ -18,8 +18,14 @@ interface AuthGuardProps {
   children: React.ReactNode;
 }
 
+/**
+ * Klientsidig grind för /admin/* (monteras i src/app/admin/layout.tsx).
+ * Inloggad räcker inte: e-posten måste finnas som dokument-id i `admins`,
+ * annars loggas användaren ut direkt. Firestore-reglerna är det verkliga skyddet.
+ */
 export function AuthGuard({ children }: AuthGuardProps) {
   const [authState, setAuthState] = useState<AuthState>({ status: 'loading' });
+  // Ökas av "Försök igen" — prenumererar om på onAuthStateChanged så admin-kollen körs på nytt
   const [retryKey, setRetryKey] = useState(0);
   // signOutAdmin() triggar ett null-event i onAuthStateChanged som annars
   // skriver över 'unauthorized'-staten — null-eventet läser refen istället

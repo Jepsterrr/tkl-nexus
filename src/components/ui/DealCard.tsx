@@ -9,6 +9,10 @@ import type { TKLDeal } from '@/lib/schemas/deal';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url';
 
+// Förmånskort på /students/deals. variant följer vylägesväxlaren i DealsContent:
+// 'icon' = kompakt logotyprutnät (hela kortet är en knapp), 'detail' = kort med
+// beskrivning och kopierbar rabattkod. Båda öppnar DealDrawer via onViewDetails.
+
 // Enbart för framer-motions filter-animation — color-mix()/CSS-variabler
 // kan inte interpoleras i whileHover. Övriga färger använder var(--text-orange).
 const ORANGE = '#F59E0B';
@@ -56,7 +60,6 @@ export function DealCard({ deal, idx = 0, variant, onViewDetails }: DealCardProp
     </span>
   );
 
-  // Icon variant
   if (variant === 'icon') {
     return (
       <motion.button
@@ -104,7 +107,6 @@ export function DealCard({ deal, idx = 0, variant, onViewDetails }: DealCardProp
     );
   }
 
-  // Detail variant
   return (
     <motion.article
       initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}

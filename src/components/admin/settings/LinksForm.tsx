@@ -8,6 +8,9 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 import { inputCls, labelCls } from '@/components/admin/shared/formStyles';
 
+// /admin/settings/links — externa länkar i settings/links (Footer).
+// Sektionslänkarna har alltid fyra poster: tomt fält faller tillbaka på
+// SECTION_DEFAULTS i stället för att raderas.
 const SECTION_NAMES = ['Datasektionen', 'Geosektionen', 'I-sektionen', 'Maskinsektionen'];
 const SECTION_DEFAULTS = [
   'https://teknologkaren.se/om-oss/sektioner/datasektionen',

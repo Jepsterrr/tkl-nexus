@@ -60,10 +60,9 @@ test.describe('Deals', () => {
     const toggle = page.getByRole('group', { name: /Välj visningsläge|Choose view mode/ });
     test.skip(!(await hasData(toggle)), 'Inga publicerade deals i Firestore');
 
-    // Ikonvyn: hela kortet är en knapp som öppnar drawern
+    // "Visa mer"-knappen finns bara i detaljvyn — byt dit om ikonvyn är aktiv
     const viewBtns = page.getByRole('button', { name: /Visa mer|View details/ });
     if (await viewBtns.count() === 0) {
-      // Ikonvy — klicka första deal-ikonen (aria-labelled kort-knapp)
       await toggle.getByRole('button', { name: /Detaljer|Details/ }).click();
     }
     await page.getByRole('button', { name: /Visa mer|View details/ }).first().click();

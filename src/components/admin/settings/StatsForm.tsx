@@ -8,6 +8,8 @@ import { inputClsNumeric as inputCls, labelCls } from '@/components/admin/shared
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
+// /admin/settings/stats — nyckeltal i settings/stats (visas på /corporate).
+// Värdena är fritext ("1 600+"), inte tal. Tomt fält raderas i Firestore.
 export function StatsForm() {
   const [members,  setMembers]  = useState('');
   const [programs, setPrograms] = useState('');

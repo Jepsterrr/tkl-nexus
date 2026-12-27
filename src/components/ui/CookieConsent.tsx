@@ -8,6 +8,9 @@ import { ANALYTICS_ENABLED, CONSENT_EVENT, getConsent, setConsent, optInAnalytic
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
+// Cookie-banner för PostHog-analys, monterad globalt i app/layout.tsx. Samtycket
+// lagras i localStorage via lib/analytics.ts; CookieSettings på /privacy ändrar
+// samma värde och båda lyssnar på CONSENT_EVENT för att hålla sig i synk.
 export function CookieConsent() {
   const pathname = usePathname();
   const { t } = useLanguage();
@@ -23,7 +26,7 @@ export function CookieConsent() {
     } else if (!stored) {
       setVisible(true);
     }
-    // 'declined' → PostHog stays silent
+    // 'declined' → PostHog förblir avstängt, ingen banner
 
     // Döljer bannern om valet görs någon annanstans (toggeln på /privacy)
     const onConsentChange = () => setVisible(false);
@@ -34,7 +37,7 @@ export function CookieConsent() {
   // Ingen banner när analytiken är avstängd — det finns inget att samtycka till
   if (!ANALYTICS_ENABLED) return null;
 
-  // Hide on /admin/* routes
+  // Ingen banner i admin-gränssnittet
   if (pathname.startsWith('/admin')) return null;
 
   const accept = () => {

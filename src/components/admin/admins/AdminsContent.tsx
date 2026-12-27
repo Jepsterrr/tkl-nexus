@@ -18,6 +18,9 @@ import {
   sectionHdCls,
 } from '@/components/admin/shared/formStyles';
 
+// Adminhantering (/admin/admins). Admin = dokument i admins/ med e-posten som
+// id (se src/lib/services/admins.ts). Inbjudan är en e-postlänk-inloggning som
+// landar på /verify; nyckelikonen skickar Firebase-lösenordsåterställning.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type RowStatus = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -38,6 +41,7 @@ export function AdminsContent() {
 
   const [rowStatus, setRowStatus] = useState<Record<string, RowStatus>>({});
 
+  // Inloggad admins e-post — används för att spärra "ta bort mig själv" (utelåsning).
   const [currentEmail, setCurrentEmail] = useState('');
   useEffect(() => {
     return auth.onAuthStateChanged((u) => setCurrentEmail(u?.email ?? ''));

@@ -7,6 +7,9 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { addDays, dayKey, eventsOnDay, isoWeek, startOfWeek, weekDays } from '@/lib/weekRange';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
+// Veckovyn i LuddCalendar: sju kolumner på ≥lg, agenda under lg.
+// Datumlogik (måndag som veckostart, ISO-veckonummer) i src/lib/weekRange.ts.
+
 export interface WeekCalendarEvent {
   id: string;
   date: string; // ISO

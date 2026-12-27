@@ -86,11 +86,11 @@ export const PageMetadataSchema = z.object({
 
 export type PageMetadata = z.infer<typeof PageMetadataSchema>;
 
-// Theme 
+// Theme
 
 export type Theme = 'dark' | 'light' | 'system';
 
-// Contact Info
+// Contact Info — reserv i Footer/About när settings/contact saknar värden
 
 export const CONTACT_ITEMS = [
   {

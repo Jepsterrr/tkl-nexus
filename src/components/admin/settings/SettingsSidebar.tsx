@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+// Undermeny för /admin/settings/* (renderas av src/app/admin/settings/layout.tsx).
+// Ny inställningssida kräver en rad här.
 const LINKS = [
   { href: '/admin/settings/stats',    label: 'Statistik'  },
   { href: '/admin/settings/contact',  label: 'Kontakt'    },

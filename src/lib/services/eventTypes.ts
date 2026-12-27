@@ -21,6 +21,8 @@ import { withFetchTimeout } from '@/lib/fetch-timeout';
 import { bumpCacheVersion } from './cacheVersion';
 import { getDocsWithCacheStrategy, parseSnapshot, togglePublishedField } from './firestore-helpers';
 
+// Eventtyper ligger i subkollektionen settings/eventTypes/items och delar
+// därför cache-nyckeln 'settings' med övriga settings-dokument.
 const ITEMS_REF = () => collection(db, 'settings', 'eventTypes', 'items');
 
 const bump = () =>

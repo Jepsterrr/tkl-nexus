@@ -5,7 +5,7 @@ import { db } from '@/lib/firebase';
  * Klienten behöver enbart cloudName + uploadPreset (unsigned upload).
  * apiKey/apiSecret får ALDRIG hämtas till webbläsaren — signerad radering
  * sker via Cloudflare Workern i workers/cloudinary-delete/ som håller
- * hemligheterna serversidigt.
+ * hemligheterna serversidigt. secrets/ är läsbar enbart för admins (firestore.rules).
  */
 export interface CloudinarySecrets {
   cloudName: string;

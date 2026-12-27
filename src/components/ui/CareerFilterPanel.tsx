@@ -7,6 +7,10 @@ import { CAREER_TYPES, TYPE_COLORS } from '@/lib/careerTypes';
 import type { CareerFilters, FacetCounts } from '@/lib/careerFilters';
 import type { CareerType, OrgType } from '@/lib/schemas/career';
 
+// Filterpanel på /career (sidopanel på desktop, sheet på mobil — båda via CareerContent).
+// Panelen är tillståndslös: filtren, URL-synken och räknarna (FacetCounts) ägs av
+// CareerContent och lib/careerFilters.ts.
+
 interface CareerFilterPanelProps {
   filters: CareerFilters;
   onChange: (patch: Partial<CareerFilters>) => void;

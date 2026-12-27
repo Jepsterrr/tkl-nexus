@@ -6,6 +6,9 @@ import type { TKLEventType } from '@/lib/schemas/eventType';
 import { ACCENT_COLOR_MAP } from '@/lib/types';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
+// Valbart eventtypkort i formuläret på /corporate/post (PostContent). Typerna hämtas
+// från Firestore (settings/eventTypes/items via lib/services/eventTypes.ts); aria-pressed bär valt läge för skärmläsare.
+
 const BLUE = ACCENT_COLOR_MAP.blue;
 
 interface EventTypeCardProps {

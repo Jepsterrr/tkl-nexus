@@ -1,5 +1,10 @@
 'use client';
 
+// Klientdelen av /events med två vyer: "NEXUS" (Firestore `events` via
+// src/lib/services/events.ts) och "Campus" (LUDD:s publika API, hämtas direkt från
+// webbläsaren först när fliken öppnas). Öppet event speglas i ?id= (useDrawerUrl);
+// LUDD-event får id-prefixet "ludd-".
+
 import { useState, useEffect, useRef, useCallback, useDeferredValue, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
@@ -67,7 +72,6 @@ const luddToMs = (t: number) => (t > 9999999999 ? t : t * 1000);
 const hasDetails = (event: TKLEvent) =>
   Boolean(event.description?.trim() || event.descriptionEn?.trim());
 
-// Section logo map
 const SECTION_LOGOS: Record<Section, string | null> = {
   data: '/Logo/Data.png',
   geo: '/Logo/Geo.png',
@@ -116,7 +120,6 @@ type FilterKey = Section | 'all';
 /** source: 'ludd' = campus-event från LUDD-API:t (märks med källa, inte sektion) */
 type ExtendedEvent = TKLEvent & { externalUrl?: string; source?: 'ludd' };
 
-// Event Card
 function EventCard({
   event,
   entryDelay = 0,
@@ -292,7 +295,6 @@ export function EventsContent() {
     [pushId],
   );
 
-  // State variables for LUDD Data
   const [calendarView, setCalendarView] = useState<'nexus' | 'ludd'>('nexus');
   const [luddEvents, setLuddEvents] = useState<ExtendedEvent[]>([]);
   // ?id=ludd-… som väntar på att LUDD-listan hämtas (direktlänk, omladdning, bakåt/framåt).
@@ -413,6 +415,7 @@ export function EventsContent() {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000);
 
+      // Domänen måste finnas i CSP:ns connect-src (next.config.ts), annars blockeras anropet.
       fetch('https://events.ludd.ltu.se/api/events?show_recurrent=true', { signal: controller.signal })
         .then((res) => {
           if (!res.ok) throw new Error(`LUDD API svarade ${res.status}`);

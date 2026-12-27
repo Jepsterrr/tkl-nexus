@@ -31,8 +31,6 @@ const CATEGORY_LABELS: Record<TKLProduct['category'], string> = {
 };
 const CATEGORIES: TKLProduct['category'][] = ['activities', 'services', 'marketing'];
 
-// Sortable row
-
 interface RowProps {
   item: TKLProduct;
   toggling: boolean;
@@ -105,7 +103,8 @@ function SortableProductRow({ item, toggling, onToggle, onDelete }: RowProps) {
   );
 }
 
-// Category group with own DndContext
+// En DndContext per kategori: rader kan bara sorteras inom sin kategori, och
+// reorderProducts skriver order (index+1)*10 för just den kategorins id:n.
 
 interface GroupProps {
   category: TKLProduct['category'];
@@ -161,8 +160,6 @@ function CategoryGroup({ category, items, toggling, onToggle, onDelete, onReorde
     </>
   );
 }
-
-// Main component
 
 export function ProductsContent() {
   const [items, setItems] = useState<TKLProduct[]>([]);

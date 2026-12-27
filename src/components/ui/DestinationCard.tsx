@@ -10,8 +10,8 @@ interface DestinationCardProps {
   label: string;
   description: string;
   Icon: LucideIcon;
-  accentColor: string; // hex — used for bg/border/icon
-  ctaTextColor?: string; // WCAG-safe text color — defaults to accentColor
+  accentColor: string; // hex — används för bakgrund/kant/ikon (alfa läggs på som hex-suffix)
+  ctaTextColor?: string; // WCAG-säker textfärg — faller tillbaka på accentColor
   cta: string;
   index?: number;
 }
@@ -49,7 +49,7 @@ export function DestinationCard({
           border: `1px solid ${accentColor}38`,
         }}
       >
-        {/* Light mode: white glass overlay for visual substance */}
+        {/* Ljust tema: vit glasöverlagring så kortet inte ser urtvättat ut */}
         <div className="absolute inset-0 light:bg-white/15 pointer-events-none rounded-2xl" aria-hidden="true" />
 
         {/* Hover glow overlay */}

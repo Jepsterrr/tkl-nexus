@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useScrollContainer } from './ScrollProvider';
 
+// Next.js återställer bara window-scroll vid navigering — den egna
+// scrollcontainern (se ScrollProvider) måste nollställas här vid varje route-byte.
 export function ScrollResetter() {
   const pathname = usePathname();
   const scrollRef = useScrollContainer();
@@ -12,7 +14,7 @@ export function ScrollResetter() {
     if (!scrollRef.current) return;
     const hash = window.location.hash;
     if (hash) {
-      // Scroll to hash target after content renders; accounts for custom scroll container
+      // Kort fördröjning (80 ms) så nya sidans innehåll hunnit montera hash-målet
       const timer = setTimeout(() => {
         const target = document.getElementById(hash.slice(1));
         if (!target) return;

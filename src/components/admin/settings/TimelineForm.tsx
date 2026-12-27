@@ -11,6 +11,9 @@ import {
 import { TimelineItemDataSchema } from "@/lib/schemas/settings";
 import { inputCls, inputClsNumeric, labelCls, errorCls, sectionHdCls } from "@/components/admin/shared/formStyles";
 
+// Skapa/redigera en tidslinjepost i settings/timeline/items (visas på /about).
+// Edit-läget läser id ur ?id= (sidan /admin/settings/timeline/edit skickar ingen
+// prop), därav useSearchParams och Suspense-omslaget i page.tsx.
 interface TimelineFormProps {
   mode: "create" | "edit";
   id?: string;

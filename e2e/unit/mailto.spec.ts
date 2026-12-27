@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { buildMailto, MAILTO_MAX_LENGTH, MAILTO_TRUNCATED_MARKER } from '../../src/lib/mailto';
 
+// Node-tester av src/lib/mailto.ts (används av /corporate/post). Långa mailto-URL:er
+// kapas eller öppnas inte alls av e-postklienter, så buildMailto kapar själv under MAILTO_MAX_LENGTH utan
+// att klyva %-sekvenser eller surrogatpar. Körs i Playwright-projektet "unit".
+
 const EMAIL = 'ao@teknologkaren.se';
 const SUBJECT = '[NEXUS Portal] exjobb – Ångström AB – Systemutvecklare åäö';
 

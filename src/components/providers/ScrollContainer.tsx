@@ -5,8 +5,8 @@ import { useScrollContainer } from './ScrollProvider';
 export function ScrollContainer({ children }: { children: React.ReactNode }) {
   const scrollRef = useScrollContainer();
 
-  // Intercept same-page hash link clicks before Next.js router handles them.
-  // Without this, router.push('#id') tries to scroll window (overflow:hidden) — nothing happens.
+  // Fånga klick på hash-länkar inom sidan innan Next.js-routern gör det.
+  // Annars försöker routern scrolla window (body har overflow:hidden) — inget händer.
   function handleHashClick(e: React.MouseEvent<HTMLDivElement>) {
     const anchor = (e.target as Element).closest('a[href^="#"]');
     if (!anchor) return;

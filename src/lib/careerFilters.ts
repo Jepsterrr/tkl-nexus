@@ -1,3 +1,6 @@
+// Ren filterlogik för /career (CareerContent + CareerFilterPanel). Filtren
+// lever i URL:en (type, org, company, location, q) så att filtrerade vyer går
+// att dela; all filtrering sker på klienten över redan hämtade annonser.
 import { z } from 'zod';
 import { CareerTypeSchema, OrgTypeSchema, type TKLCareer, type CareerType, type OrgType } from './schemas/career';
 

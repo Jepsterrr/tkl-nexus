@@ -18,6 +18,8 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
+// Används även av AdminContentHeader för sidrubriken.
+// OBS: /admin/partners saknar route i src/app/admin/ och ger 404 tills den byggs.
 export const NAV_ITEMS = [
   { label: 'Dashboard',      icon: LayoutDashboard, href: '/admin/dashboard' },
   { label: 'Analytics',      icon: BarChart2,       href: '/admin/analytics' },
@@ -41,7 +43,7 @@ export function AdminSidebar() {
     try {
       setCollapsed(localStorage.getItem(LS_KEY) === 'true');
     } catch {
-      // ignore
+      // localStorage kan kasta (blockerad lagring) — tillståndet är bara en preferens
     }
   }, []);
 
@@ -51,7 +53,7 @@ export function AdminSidebar() {
     try {
       localStorage.setItem(LS_KEY, String(next));
     } catch {
-      // ignore
+      // localStorage kan kasta (blockerad lagring) — tillståndet är bara en preferens
     }
   }
 

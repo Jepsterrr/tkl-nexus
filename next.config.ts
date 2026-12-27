@@ -5,7 +5,8 @@ import type { NextConfig } from "next";
 //
 // VIKTIGT: headers() nedan körs ENBART av Node-servern (next dev / next start).
 // I produktion serveras sajten statiskt av Firebase Hosting — där gäller
-// uteslutande headers i firebase.json. Ändra alltid BÅDA filerna i synk.
+// uteslutande headers i firebase.json. Ändra alltid BÅDA filerna i synk;
+// e2e/unit/security-headers-parity.spec.ts fäller CI om de glider isär.
 //
 // Tillåter:
 //  - Firebase (auth, firestore, storage, analytics, remote config)
@@ -24,13 +25,13 @@ const isDev = process.env.NODE_ENV === "development";
 
 const CSP = [
   "default-src 'self'",
-  // Scripts: egna + Next.js inline hattar (unsafe-inline behövs för Next.js hydration)
+  // Scripts: egna + Next.js inline-skript (unsafe-inline behövs för hydration) + PostHog via proxy-Workern
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://tkl-nx.tklnexus.workers.dev https://eu-assets.i.posthog.com`,
   // Styles: egna + Google Fonts CDN
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // Fonter: Google Fonts statiska tillgångar
   "font-src 'self' https://fonts.gstatic.com",
-  // Bilder: egna + data-URI:er + Cloudinary
+  // Bilder: egna + data-URI:er + blob: (bildförhandsvisning i ImageUploadField) + Firebase Storage + Cloudinary
   "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://res.cloudinary.com",
   // API-anrop: Firebase services + LUDD Events API + Cloudinary + Worker + PostHog
   [

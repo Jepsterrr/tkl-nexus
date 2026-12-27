@@ -18,6 +18,10 @@ type RevertStatus = 'idle' | 'reverting' | 'error';
 type ImgState = { url: string; cloudinaryId: string };
 type HeroKey = 'home' | 'students' | 'corporate' | 'events' | 'career' | 'about';
 
+// /admin/settings/media — hero-bilder per sida (settings/hero-images) och
+// campus-fotot (settings/about). Bilderna ligger i Cloudinary; tom URL betyder
+// att sidan visar sin inbyggda standardbild. "Återställ" tömmer fältet och
+// raderar bilden i Cloudinary via Workern (deleteFromCloudinary).
 const DEFAULT_IMG: ImgState = { url: '', cloudinaryId: '' };
 
 const HERO_FIELDS: Array<{ key: HeroKey; label: string }> = [
@@ -106,6 +110,8 @@ export function MediaForm() {
     return () => { cancelled = true; };
   }, [fetchKey]);
 
+  // ImageUploadField skickar publicId bara vid uppladdning; manuellt inklistrad
+  // URL ger undefined och behåller tidigare id, tömd URL nollställer det.
   const handleHeroChange = (key: HeroKey) => (url: string, publicId?: string) => {
     setHeroState(prev => ({
       ...prev,
@@ -130,6 +136,8 @@ export function MediaForm() {
     try {
       await Promise.all([
         saveHeroImagesSettings(toHeroSettings(heroState)),
+        // settings/about delas med AboutForm: skicka bara campus-nycklarna.
+        // merge lämnar frånvarande nycklar orörda; undefined raderar fältet.
         saveAboutSettings({
           campusPhotoUrl:          campusState.url          || undefined,
           campusPhotoCloudinaryId: campusState.cloudinaryId || undefined,

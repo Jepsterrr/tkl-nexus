@@ -77,7 +77,8 @@ export function PrivacyContent() {
           </RevealItem>
 
           {/* Versionsmarkör — den rättsliga grunden har ändrats sedan tidigare
-              versioner, så läsaren måste kunna se när texten senast reviderades. */}
+              versioner, så läsaren måste kunna se när texten senast reviderades.
+              dateTime måste uppdateras ihop med privacy.updated (sv + en) i src/lib/i18n.ts. */}
           <RevealItem>
             <p className="hero-text-subtle text-xs mb-10">
               <time dateTime="2026-08-11">{p.updated}</time>
@@ -185,13 +186,21 @@ export function PrivacyContent() {
           <RevealItem>
             <SectionCard title={p.rightsTitle}>
               <p className="hero-text-muted text-sm mb-3">{p.rightsIntro}</p>
+              {/* rightsList i i18n: en rad per rättighet i formatet "Namn (art. X) — beskrivning";
+                  namnet fetstilas, beskrivningen efter första tankstrecket visas som vanlig text. */}
               <ul className="space-y-1.5 mb-3">
-                {p.rightsList.split('\n').map((item) => (
-                  <li key={item} className="hero-text-muted text-sm flex gap-2">
-                    <span style={ACCENT} aria-hidden="true">—</span>
-                    <span>{item.replace(/^[^—]+—\s*/, '')}</span>
-                  </li>
-                ))}
+                {p.rightsList.split('\n').map((item) => {
+                  const [name, ...rest] = item.split(' - ');
+                  return (
+                    <li key={item} className="hero-text-muted text-sm flex gap-2">
+                      <span style={ACCENT} aria-hidden="true">—</span>
+                      <span>
+                        <strong className="font-semibold hero-text">{name}</strong>
+                        {rest.length > 0 && ` - ${rest.join(' - ')}`}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
               <p className="hero-text-muted text-sm leading-relaxed">{p.rightsHow}</p>
             </SectionCard>

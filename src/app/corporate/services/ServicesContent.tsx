@@ -12,6 +12,8 @@ import { ProductCard } from '@/components/ui/ProductCard';
 // Firestore-SDK:t (~145 kB gzip) i sidans hydration-bundle och försämrar LCP.
 import type { TKLProduct } from '@/lib/schemas/product';
 
+// /corporate/services — produktportfölj ur Firestore-kollektionen `products` (published == true,
+// sorterad på `order`), grupperad per kategori. Ny kategori kräver ändring i schemat, här och i i18n.
 const CATEGORY_ORDER: TKLProduct['category'][] = ['activities', 'services', 'marketing'];
 
 const CATEGORY_ACCENT: Record<TKLProduct['category'], string> = {

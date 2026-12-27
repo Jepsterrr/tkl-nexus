@@ -9,6 +9,8 @@ import { createEvent, updateEvent } from '@/lib/services/events';
 import { EventFormSchema } from '@/lib/schemas/event';
 import type { TKLEvent, EventFormData } from '@/lib/schemas/event';
 
+// Skapa/redigera event i events/ — används av /admin/events/new och
+// /admin/events/edit?id=… (som hämtar initialData).
 interface EventFormProps {
   mode: 'create' | 'edit';
   initialData?: TKLEvent;
@@ -24,6 +26,9 @@ const SECTIONS = [
   { value: 'general' as const, label: 'Allmänt' },
 ];
 
+// <input type="datetime-local"> kräver "YYYY-MM-DDTHH:mm" i lokal tid utan zon,
+// medan date/endDate lagras som ISO-strängar i UTC (krävs för range-queries i
+// services/events.ts) — därav konverteringen åt båda håll.
 function toDatetimeLocal(iso: string | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
@@ -99,7 +104,7 @@ export function EventForm({ mode, initialData }: EventFormProps) {
       }
       setErrors(fieldErrors);
       // Fokusera första felfältet — annars händer "ingenting" hörbart för
-      // skärmläsaranvändare när submit misslyckas.
+      // skärmläsaranvändare när submit misslyckas. Nyckelordningen = DOM-ordningen.
       const fieldIds: Partial<Record<keyof EventFormData, string>> = {
         title: 'ef-title',
         titleEn: 'ef-title-en',

@@ -6,7 +6,11 @@ import { getCloudinarySecrets } from '@/lib/services/secrets';
 import { uploadToCloudinary } from '@/lib/services/cloudinary';
 import { inputCls, labelCls, errorCls } from '@/components/admin/shared/formStyles';
 
-const MAX_FILE_SIZE = 1024 * 1024; // 1 MB
+// Bildfält för adminformulär (DealForm, MediaForm): klistra in en URL eller ladda upp
+// unsigned till Cloudinary med cloudName/uploadPreset från Firestore-dokumentet
+// secrets/cloudinary. publicId skickas till onChange så bilden kan raderas senare
+// via Cloudflare Workern (se deleteFromCloudinary i src/lib/services/cloudinary.ts).
+const MAX_FILE_SIZE = 1024 * 1024; // 1 MB — klientsidig kontroll före uppladdning
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
 const ACCEPT_ATTR = ACCEPTED_TYPES.join(',');
 

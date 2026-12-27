@@ -1,3 +1,6 @@
+// /events — Server Component: metadata + JSON-LD. Eventen hämtas på klienten i EventsContent.
+// events-jsonld.json genereras vid byggtid av scripts/generate-seo-data.mjs (npm run seo:generate);
+// tom lista → ingen ItemList-script renderas.
 import type { Metadata } from 'next';
 import { toJsonLd } from '@/lib/json-ld';
 import eventsJsonLd from '@/lib/generated/events-jsonld.json';

@@ -23,6 +23,9 @@ const itemVariants = {
   },
 };
 
+// StaggerReveal = container som triggar när den scrollas in i bild (en gång);
+// RevealItem = barn som tonar in i tur och ordning (ärver variant-namnen
+// hidden/visible från containern). itemVariants speglas av .hero-reveal i globals.css — ändra båda.
 interface StaggerRevealProps {
   children: ReactNode;
   className?: string;

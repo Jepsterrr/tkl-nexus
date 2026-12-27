@@ -10,6 +10,11 @@ import {
   CalendarDays, LayoutGrid, Gift, LucideIcon, ArrowRight,
 } from 'lucide-react';
 
+// Förmånskort på / (HomeContent) och /students (StudentsContent). `featured` ger
+// ett större kort som alltid ligger först (därav den hårdkodade siffran "01").
+
+// iconName är en fri sträng (z.string() i lib/types.ts, värden sätts i Content-filerna) — en ny ikon måste läggas till
+// både i importen och här, annars faller den tyst tillbaka på LayoutGrid.
 const ICON_MAP: Record<string, LucideIcon> = {
   BookOpen, Rocket, Target, Building2, GraduationCap, Handshake,
   CalendarDays, LayoutGrid, Gift,
@@ -49,7 +54,7 @@ export function BenefitCardComponent({
           border: `1px solid ${colors.border}`,
         }}
       >
-        {/* Light mode: white glass overlay for visual substance */}
+        {/* Ljust tema: vit glasöverlagring så kortet inte ser urtvättat ut */}
         <div className="absolute inset-0 light:bg-white/15 pointer-events-none" aria-hidden="true" />
 
         {/* Bakgrundssiffra — featured, dramatiskt stor */}
@@ -135,7 +140,7 @@ export function BenefitCardComponent({
         border: `1px solid ${colors.border}`,
       }}
     >
-      {/* Light mode: white glass overlay for visual substance */}
+      {/* Ljust tema: vit glasöverlagring så kortet inte ser urtvättat ut */}
       <div className="absolute inset-0 light:bg-white/15 pointer-events-none" aria-hidden="true" />
 
       {/* Ikon — neutral bakgrund för tydlig kontrast */}

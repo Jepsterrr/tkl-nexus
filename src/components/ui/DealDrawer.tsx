@@ -9,6 +9,9 @@ import type { TKLDeal } from '@/lib/schemas/deal';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 import { optimizeCloudinaryUrl } from '@/lib/cloudinary-url';
 
+// Detaljpanel för en kårförmån på /students/deals. DealsContent äger state och
+// ?id=-URL-synken. Struktur och a11y-logik speglar CareerDrawer/EventDrawer — ändra i alla tre.
+
 /** color-mix-varianter av accentfärgen — följer temat via var(--text-orange). */
 const orangeMix = (pct: number) => `color-mix(in srgb, var(--text-orange) ${pct}%, transparent)`;
 
@@ -41,7 +44,8 @@ export function DealDrawer({ deal, onClose }: DealDrawerProps) {
     }).catch(() => { /* tyst fail */ });
   };
 
-  // Reset copied state on deal change (via callback to satisfy lint rule)
+  // Nollställ "Kopierad" när en annan deal öppnas. setTimeout(0) i stället för direkt
+  // setState i effekten — lint-regeln mot synkron setState i useEffect.
   useEffect(() => {
     const t = setTimeout(() => setCopied(false), 0);
     return () => clearTimeout(t);
@@ -57,7 +61,7 @@ export function DealDrawer({ deal, onClose }: DealDrawerProps) {
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
 
-  // Fokus
+  // Fokus till stäng-knappen vid öppning och vid byte av deal
   useEffect(() => {
     if (isOpen) closeButtonRef.current?.focus();
   }, [isOpen, deal?.id]);
@@ -128,7 +132,7 @@ export function DealDrawer({ deal, onClose }: DealDrawerProps) {
                 style={{ background: `linear-gradient(135deg, ${orangeMix(13)} 0%, ${orangeMix(3)} 60%, transparent 100%)` }}
                 aria-hidden="true"
               />
-              {/* Diagonal hatch — samma som Deals-hero */}
+              {/* Diagonal streckning — samma motiv som heron i DealsContent */}
               <div
                 className="absolute inset-0 light:opacity-20"
                 style={{

@@ -4,6 +4,9 @@ import { CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { TKLProduct } from '@/lib/schemas/product';
 
+// Tjänste-/produktkort på /corporate/services (ServicesContent, Firestore `products`). Fälten med En-suffix
+// är engelska översättningar; tomma värden faller tillbaka på svenska.
+
 interface ProductCardProps {
   product: TKLProduct;
   accentColor?: string;

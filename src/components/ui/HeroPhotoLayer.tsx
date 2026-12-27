@@ -2,6 +2,11 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 
+// Herofoto som CSS-bakgrund (inte next/image, se CLAUDE.md). Sidorna hämtar url från
+// settings (heroImages, src/lib/services/settings.ts) med lokal fallback i /images/heroes/,
+// och isLoaded från useImageLoad(url) — fotot tonas in först när det är nedladdat.
+// Gradienterna tonar ut fotot mot --cosmic-bg så texten ovanpå förblir läsbar.
+
 interface HeroPhotoLayerProps {
   url: string;
   isLoaded: boolean;

@@ -6,6 +6,10 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { dayKey as toDayKey, startOfWeek } from '@/lib/weekRange';
 import { LuddWeekView, type WeekCalendarEvent } from './LuddWeekView';
 
+// Kalendern i LUDD-fliken på /events (EventsContent.tsx, laddas via next/dynamic).
+// Event kommer från LUDD:s externa API, inte Firestore. Vecka → LuddWeekView;
+// månad → dagknappar där vald dag lyfts till föräldern via onDaySelect.
+
 type CalendarEvent = WeekCalendarEvent;
 
 export type LuddCalendarView = 'week' | 'month';

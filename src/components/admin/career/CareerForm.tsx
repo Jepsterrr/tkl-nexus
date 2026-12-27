@@ -8,6 +8,9 @@ import { createCareer, updateCareer } from '@/lib/services/career';
 import { CareerFormSchema } from '@/lib/schemas/career';
 import type { TKLCareer, CareerFormData, CareerType, OrgType } from '@/lib/schemas/career';
 
+// Skapa/redigera annons i career/ — används av /admin/career/new och
+// /admin/career/edit?id=… (som hämtar initialData). Zod-validering sker här
+// för fältfel; services/career.ts validerar igen innan skrivning.
 interface CareerFormProps {
   mode: 'create' | 'edit';
   initialData?: TKLCareer;
@@ -28,6 +31,8 @@ const ORG_TYPES: { value: OrgType; label: string }[] = [
   { value: 'public',  label: 'Myndighet / institut' },
 ];
 
+// <input type="datetime-local"> kräver "YYYY-MM-DDTHH:mm" i lokal tid utan zon,
+// medan Firestore lagrar ISO i UTC — därav konverteringen åt båda håll.
 function toDatetimeLocal(iso: string | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
@@ -111,7 +116,7 @@ export function CareerForm({ mode, initialData }: CareerFormProps) {
       }
       setErrors(fieldErrors);
       // Fokusera första felfältet — annars händer "ingenting" hörbart för
-      // skärmläsaranvändare när submit misslyckas.
+      // skärmläsaranvändare när submit misslyckas. Nyckelordningen = DOM-ordningen.
       const fieldIds: Partial<Record<keyof CareerFormData, string>> = {
         title: 'cf-title',
         titleEn: 'cf-title-en',

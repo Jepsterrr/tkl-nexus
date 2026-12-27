@@ -1,5 +1,9 @@
 'use client';
 
+// Klientdelen av /career: hämtar publicerade annonser (Firestore `career` via
+// src/lib/services/career.ts) och filtrerar i minnet (src/lib/careerFilters.ts).
+// Filtren och öppen annons (?id=) speglas i URL:en så att länkar kan delas.
+
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Briefcase, Building2, Compass, Plus, SlidersHorizontal, X } from 'lucide-react';
@@ -25,6 +29,7 @@ import {
 } from '@/lib/careerFilters';
 import { capture } from '@/lib/analytics';
 
+// Ren renderingsbegränsning — alla annonser är redan hämtade; "Visa fler" ökar med PAGE_SIZE.
 const PAGE_SIZE = 20;
 
 // Blå tint för sekundärknappar och aktiva filterchips. Neutral text (≥4,5:1 på tinten i

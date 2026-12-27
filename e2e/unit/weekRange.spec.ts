@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { startOfWeek, addDays, weekDays, isoWeek, eventsOnDay, dayKey } from '../../src/lib/weekRange';
 
+// Node-tester av src/lib/weekRange.ts (veckovyn i LUDD-kalendern på /events).
+// All logik räknar i lokal tid — därav DST- och årsskiftesfallen. Körs i projektet "unit".
+
 test.describe('weekRange', () => {
   test('startOfWeek ger måndag kl 00:00 (lokal tid)', () => {
     // 2026-10-29 är en torsdag → måndag 2026-10-26

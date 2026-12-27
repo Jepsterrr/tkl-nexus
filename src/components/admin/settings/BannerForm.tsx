@@ -6,6 +6,9 @@ import { BannerSettingsSchema } from "@/lib/schemas/settings";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
+// /admin/settings/banner — sidövergripande banner i settings/banner, renderas av
+// src/components/layout/GlobalBanner.tsx.
+
 // Bannern renderas alltid med vit text — alla swatches måste hålla
 // AA-kontrast (≥4,5:1) mot vitt, dvs L ≤ ~48% i oklch. Ljusa nyanser
 // (gul, ljusgrön, ljusblå) är förbjudna här.

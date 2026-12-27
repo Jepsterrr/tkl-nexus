@@ -5,6 +5,9 @@ import {
 } from '../../src/lib/careerFilters';
 import type { TKLCareer } from '../../src/lib/schemas/career';
 
+// Rena Node-tester av src/lib/careerFilters.ts (filterlogiken bakom /career).
+// Körs i Playwright-projektet "unit" — ingen webbläsare, ingen Firestore.
+
 const job = (over: Partial<TKLCareer>): TKLCareer => ({
   id: 'x', title: 'Titel', company: 'Ditwin', type: 'jobb', location: 'Luleå',
   deadline: '2099-01-01T00:00:00.000Z', published: true, createdAt: '2026-01-01T00:00:00.000Z',

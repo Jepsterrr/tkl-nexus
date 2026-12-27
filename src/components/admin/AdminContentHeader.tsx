@@ -19,11 +19,12 @@ export function AdminContentHeader({ user }: AdminContentHeaderProps) {
     try {
       await signOutAdmin();
     } catch {
-      // AuthGuard handles auth state — sign-out failure is non-critical
+      // AuthGuard lyssnar på onAuthStateChanged och byter vy — ett misslyckat anrop är ofarligt
     } finally {
       setSigningOut(false);
     }
   };
+  // Rubriken härleds från sidomenyns NAV_ITEMS — nya adminsektioner läggs bara till där
   const title =
     NAV_ITEMS.find((i) => pathname === i.href || pathname.startsWith(i.href + '/'))?.label ??
     'Admin';

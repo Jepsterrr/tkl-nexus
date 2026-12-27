@@ -29,7 +29,8 @@ import {
 import type { TKLEventType } from '@/lib/schemas/eventType';
 import { ConfirmDialog } from '@/components/admin/shared/ConfirmDialog';
 
-// Sortable row 
+// Eventtyper ligger i settings/eventTypes/items; listans ordning (fältet order)
+// styrs av drag-och-släpp här och sparas via reorderEventTypes.
 
 interface RowProps {
   item: TKLEventType;
@@ -99,8 +100,6 @@ function SortableRow({ item, toggling, onToggle, onDelete }: RowProps) {
     </tr>
   );
 }
-
-// Main component
 
 export function EventTypesContent() {
   const [items, setItems] = useState<TKLEventType[]>([]);

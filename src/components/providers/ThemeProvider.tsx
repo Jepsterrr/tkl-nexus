@@ -16,8 +16,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [resolved, setResolved] = useState<'dark' | 'light'>('light');
   const [mounted, setMounted] = useState(false);
 
-  // Read localStorage once on mount — batched with setMounted so class-effect
-  // never fires with the wrong default value.
+  // Läs localStorage en gång vid mount — batchas med setMounted så klass-effekten
+  // aldrig körs med fel defaultvärde. Nyckel och giltiga värden måste matcha
+  // det blockerande inline-skriptet i src/app/layout.tsx.
   useEffect(() => {
     // localStorage kastar när webbplatsdata är blockerad — temat ska ändå fungera
     let stored: Theme | null = null;
@@ -37,9 +38,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Apply class only after localStorage has been read (mounted = true).
-  // The blocking inline script in <head> already set the correct class before
-  // first paint, so skipping this effect on the initial render causes no flash.
+  // Sätt klassen först när localStorage lästs (mounted = true). Inline-skriptet
+  // i <head> har redan satt rätt klass före första paint, så att hoppa över
+  // första renderingen ger ingen blink. .dark/.light styr alla CSS-variabler i globals.css.
   useEffect(() => {
     if (!mounted) return;
     const root = document.documentElement;

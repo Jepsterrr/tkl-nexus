@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
 import { getTimelineItems, deleteTimelineItem } from "@/lib/services/settings";
 import type { TimelineItem } from "@/lib/schemas/settings";
 
+// /admin/settings/timeline — lista över settings/timeline/items sorterad på order.
 export function TimelineList() {
   const [items, setItems] = useState<TimelineItem[]>([]);
   const [loading, setLoading] = useState(true);

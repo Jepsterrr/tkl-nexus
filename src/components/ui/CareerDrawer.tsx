@@ -10,6 +10,11 @@ import type { TKLCareer } from '@/lib/schemas/career';
 import { TYPE_COLORS, TYPE_TEXT } from '@/lib/careerTypes';
 import { EASE_OUT_EXPO } from '@/lib/motion';
 
+// Detaljpanel för ett jobb på /career. CareerContent äger state och ?id=-URL-synken;
+// drawern är kontrollerad (job=null → stängd). Struktur, z-index och a11y-logik
+// (Escape, fokus, fokusfälla) är medvetet identiska med DealDrawer och EventDrawer —
+// ändra i alla tre.
+
 const SECTION_HEADING = 'text-[0.625rem] font-bold uppercase tracking-widest hero-text-subtle mb-3 font-heading';
 const SECTION_BODY = 'text-sm leading-relaxed hero-text-muted whitespace-pre-line';
 
@@ -55,7 +60,7 @@ export function CareerDrawer({ job, onClose }: CareerDrawerProps) {
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
 
-  // Fokus
+  // Fokus till stäng-knappen vid öppning och när ett annat jobb visas i öppen drawer
   useEffect(() => {
     if (isOpen) closeButtonRef.current?.focus();
   }, [isOpen, job?.id]);
@@ -80,8 +85,11 @@ export function CareerDrawer({ job, onClose }: CareerDrawerProps) {
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen]);
 
+  // Navbaren (z-50) ligger över drawern (44/45) — den döljs medan drawern är öppen
+  // och släpps först när exit-animationen är klar (onExitComplete).
   const releaseNavbar = useHideNavbarWhileOpen(isOpen);
 
+  // job! nedan: JSX:en renderas bara när isOpen (job !== null)
   return (
     <AnimatePresence onExitComplete={releaseNavbar}>
       {isOpen && (

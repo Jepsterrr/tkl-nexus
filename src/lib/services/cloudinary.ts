@@ -1,6 +1,11 @@
 import { auth } from '@/lib/firebase-auth';
 import type { CloudinarySecrets } from './secrets';
 
+/**
+ * Osignerad uppladdning via upload preset (cloudName/preset från
+ * secrets/cloudinary). Inga API-hemligheter behövs i klienten; presetets
+ * begränsningar konfigureras i Cloudinary-konsolen.
+ */
 export async function uploadToCloudinary(
   file: File,
   secrets: CloudinarySecrets

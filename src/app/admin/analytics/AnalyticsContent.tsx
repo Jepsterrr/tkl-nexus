@@ -1,5 +1,7 @@
 'use client';
 
+// Bäddar in en delad PostHog-dashboard. URL:en måste ligga på eu.posthog.com —
+// CSP:ns frame-src i next.config.ts tillåter bara den domänen.
 const DASHBOARD_URL = process.env.NEXT_PUBLIC_POSTHOG_DASHBOARD_URL;
 
 export function AnalyticsContent() {
@@ -19,6 +21,7 @@ export function AnalyticsContent() {
   }
 
   return (
+    // -m-8 tar ut AdminShells p-8 så att iframen fyller hela innehållsytan
     <div className="-m-8">
       <iframe
         src={DASHBOARD_URL}

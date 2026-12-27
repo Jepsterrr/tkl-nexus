@@ -7,9 +7,13 @@
  *
  * Admin-verifiering utan service-konto: Workern läser admins/{email} via
  * Firestore REST API *med användarens egen ID-token*. Firestore verifierar
- * tokenens äkthet kryptografiskt, och våra security rules tillåter bara
- * tokenägaren själv att läsa sitt admins-dokument — alltså bevisar ett
- * 200-svar både giltig token och admin-behörighet.
+ * tokenens äkthet kryptografiskt, och firestore.rules tillåter bara
+ * tokenägaren (verifierad e-post) eller en admin att läsa admins/{email} —
+ * och dokumentet finns bara för admins. Alltså bevisar ett 200-svar både
+ * giltig token och admin-behörighet (icke-admin får 404, ogiltig token ett felsvar).
+ *
+ * Anropas av deleteFromCloudinary() i src/lib/services/cloudinary.ts via
+ * NEXT_PUBLIC_CLOUDINARY_DELETE_URL. Deploy: se README.md i denna mapp.
  */
 
 const CORS_BASE = {

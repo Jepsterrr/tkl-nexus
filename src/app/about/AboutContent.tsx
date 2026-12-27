@@ -24,6 +24,8 @@ export function AboutContent() {
   const { about } = t;
   const { contact, about: about_settings, heroImages } = useSettings();
 
+  // Tidslinjen läses från settings/timeline/items; övrig text och kontaktuppgifter från
+  // settings-dokumenten via SettingsProvider. Allt har i18n-/CONTACT_ITEMS-reserv om fältet saknas.
   const [timelineItems, setTimelineItems] = useState<TimelineItem[] | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -297,6 +299,7 @@ export function AboutContent() {
             {/* Kontakt */}
             <StaggerReveal delay={0.15}>
               <RevealItem>
+                {/* id="kontakt" är länkmål för /about#kontakt från bl.a. Navbar, Footer, Home, Corporate och Services — byt inte namn */}
                 <div
                   id="kontakt"
                   className="h-full rounded-2xl p-6 sm:p-8"

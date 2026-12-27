@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind v4 — ingen tailwind.config.ts; tokens definieras i @theme nedan.
+   Temat styrs av klassen .dark/.light på <html> (inline-skriptet i layout.tsx +
+   ThemeProvider). Varianterna dark:/light: nedan bygger på de klasserna. */
 @custom-variant dark (&:is(.dark *));
 @custom-variant light (&:is(.light *));
 
@@ -173,7 +176,7 @@
   --rn-red-glow:            rgba(227, 6, 19, 0.13);
   --rn-child-bg:            rgba(255, 255, 255, 0.08);
 
-  /* Drawer */
+  /* Drawer (--navbar-bottom refereras inte längre någonstans) */
   --navbar-bottom: 80px;
   --drawer-bg: #160d2e;
   --drawer-border: rgba(255, 255, 255, 0.09);
@@ -345,7 +348,7 @@
   --text-title:   clamp(1.5rem, 2vw + 0.5rem, 2rem);
   --text-heading: clamp(1.25rem, 1.5vw + 0.25rem, 1.5rem);
 
-  /* Drawer z-index — under navbar (z-50), ovan övrigt innehåll */
+  /* z-index-tokens (z-44/z-45) — används inte av någon komponent i dag */
   --z-44: 44;
   --z-45: 45;
 }
@@ -443,6 +446,8 @@
   }
 }
 
+/* Hela sajten scrollar här, inte i window (body ovan har overflow:hidden).
+   Se ScrollProvider/ScrollContainer/ScrollResetter. */
 .scroll-container {
   /* useScroll({ container }) räknar offset fel mot en static container */
   position: relative;

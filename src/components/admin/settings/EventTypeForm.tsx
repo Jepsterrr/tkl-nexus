@@ -6,6 +6,11 @@ import { createEventType, updateEventType } from '@/lib/services/eventTypes';
 import type { EventTypeFormData, TKLEventType } from '@/lib/schemas/eventType';
 import { inputCls, labelCls, errorCls, sectionHdCls } from '@/components/admin/shared/formStyles';
 
+// Skapa/redigera eventtyp i settings/eventTypes/items — används av
+// /admin/settings/event-types/new och …/edit?id=…. Eventtyperna styr
+// inlämningsformuläret på /corporate/post (PostContent.tsx): hiddenFields döljer
+// fält och dateMode väljer datum eller datum+tid. Validering sker i services/eventTypes.ts.
+
 function HighlightListInput({
   label,
   value,

@@ -33,6 +33,7 @@ export function Navbar() {
     setHoveredHref(href);
   }
   function handleMouseLeave() {
+    // 150 ms respit så musen hinner över mellanrummet till dropdownen
     closeTimer.current = setTimeout(() => setHoveredHref(null), 150);
   }
   const { theme, setTheme } = useTheme();
@@ -41,6 +42,7 @@ export function Navbar() {
   const { isDrawerOpen } = useNavbarState();
   const reduceMotion = useReducedMotion();
 
+  // Skuggan styrs av scrollcontainern, inte window (se ScrollProvider)
   useEffect(() => {
     const container = scrollContainer.current;
     if (!container) return;
@@ -88,8 +90,10 @@ export function Navbar() {
     return () => document.removeEventListener('keydown', handler);
   }, [settingsOpen, mobileOpen]);
 
+  // Admin har egen layout; hooks ovan måste ändå köras före denna return
   if (pathname.startsWith('/admin')) return null;
 
+  // Byggs per render (inte modulkonstant) eftersom etiketterna kommer från i18n
   const NAV_LINKS: NavLinkItem[] = [
     { href: '/', label: t.nav.home, Icon: Home },
     {

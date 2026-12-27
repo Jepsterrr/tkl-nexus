@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Alla /admin/*-routes renderas inom AuthGuard (klientsidig grind: Firebase Auth +
+// dokument i admins/{email}). Det verkliga skyddet är Firestore-reglerna.
 export default function AdminLayout({
   children,
 }: {

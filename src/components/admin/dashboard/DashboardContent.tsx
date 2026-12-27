@@ -22,7 +22,10 @@ import {
 import { withFetchTimeout } from '@/lib/fetch-timeout';
 import { db } from '@/lib/firebase';
 
-// Types
+// Adminöversikt (/admin/dashboard): antal poster i events/deals/career/admins
+// och de tre senaste per kollektion. Antal hämtas med getCountFromServer
+// (aggregering — debiteras som en läsning per 1000 indexposter i stället för
+// en läsning per dokument). Läser Firestore direkt, inte via services/.
 
 interface StatData {
   published: number | null;
@@ -57,8 +60,6 @@ const INITIAL: DashData = {
   recentOpportunities: null,
 };
 
-// Helpers
-
 function formatDate(ts: unknown): string {
   if (ts instanceof Timestamp) return ts.toDate().toISOString().slice(0, 10);
   if (typeof ts === 'string' && ts.length >= 10) return ts.slice(0, 10);
@@ -69,6 +70,7 @@ function truncate(str: string, max = 38): string {
   return str.length > max ? str.slice(0, max) + '…' : str;
 }
 
+// hasPublished=false för kollektioner utan published-fält (admins) — då är published = total.
 async function fetchStat(
   collectionName: string,
   hasPublished: boolean,
@@ -96,6 +98,8 @@ async function fetchRecent(
   titleField: string,
 ): Promise<RecentItem[] | 'error'> {
   try {
+    // orderBy('createdAt') utesluter dokument som saknar fältet (t.ex. manuellt
+    // inlagda i konsolen) — services/ sätter alltid createdAt vid create.
     const snap = await withFetchTimeout(getDocs(
       query(
         collection(db, collectionName),
@@ -118,7 +122,7 @@ async function fetchRecent(
   }
 }
 
-// Skeleton pulse — inline animation via Tailwind animate-pulse equiv
+// @keyframes admin-pulse definieras i src/app/globals.css
 function Skeleton({ width, height }: { width?: string; height: string }) {
   return (
     <div
@@ -127,8 +131,6 @@ function Skeleton({ width, height }: { width?: string; height: string }) {
     />
   );
 }
-
-// Sub-components
 
 function StatCard({
   label,
@@ -233,8 +235,6 @@ function RecentCol({
     </div>
   );
 }
-
-// Main component
 
 export function DashboardContent() {
   const [data, setData] = useState<DashData>(INITIAL);

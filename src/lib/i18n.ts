@@ -1,3 +1,6 @@
+// Alla UI-strängar (se CLAUDE.md). sv och en måste ha samma nycklar: `t` är
+// unionen av båda (LanguageProvider) så en nyckel som saknas i ena språket ger
+// TS-fel där den används. Admin-UI:t är medvetet bara svenskt och ligger inte här.
 export type Locale = 'sv' | 'en';
 
 export const TRANSLATIONS = {
@@ -609,7 +612,7 @@ export const TRANSLATIONS = {
 
       rightsTitle: 'Dina rättigheter',
       rightsIntro: 'Under GDPR har du följande rättigheter:',
-      rightsList: 'Tillgång (art. 15) — begära en kopia av dina uppgifter\nRättelse (art. 16) — begära rättelse av felaktiga uppgifter\nRadering (art. 17) — begära radering ("rätten att bli glömd")\nBegränsning (art. 18) — begära begränsad behandling\nPortabilitet (art. 20) — få dina uppgifter i maskinläsbart format\nInvändning (art. 21) — invända mot behandlingen\nÅterkalla samtycke — när som helst, utan kostnad eller motivering',
+      rightsList: 'Tillgång (art. 15) - begära en kopia av dina uppgifter\nRättelse (art. 16) - begära rättelse av felaktiga uppgifter\nRadering (art. 17) - begära radering ("rätten att bli glömd")\nBegränsning (art. 18) - begära begränsad behandling\nPortabilitet (art. 20) - få dina uppgifter i maskinläsbart format\nInvändning (art. 21) - invända mot behandlingen\nÅterkalla samtycke - när som helst, utan kostnad eller motivering',
       rightsHow: 'Återkalla samtycke med reglaget under Cookie-inställningar ovan, eller kontakta oss.',
 
       imyTitle: 'Klagomål till tillsynsmyndighet',
@@ -1225,7 +1228,7 @@ export const TRANSLATIONS = {
 
       rightsTitle: 'Your rights',
       rightsIntro: 'Under GDPR, you have the following rights:',
-      rightsList: 'Access (Art. 15) — request a copy of your data\nRectification (Art. 16) — request correction of inaccurate data\nErasure (Art. 17) — request deletion ("right to be forgotten")\nRestriction (Art. 18) — request restricted processing\nPortability (Art. 20) — receive your data in machine-readable format\nObject (Art. 21) — object to the processing\nWithdraw consent — at any time, at no cost and without giving reasons',
+      rightsList: 'Access (Art. 15) - request a copy of your data\nRectification (Art. 16) - request correction of inaccurate data\nErasure (Art. 17) - request deletion ("right to be forgotten")\nRestriction (Art. 18) - request restricted processing\nPortability (Art. 20) - receive your data in machine-readable format\nObject (Art. 21) - object to the processing\nWithdraw consent - at any time, at no cost and without giving reasons',
       rightsHow: 'Withdraw consent with the toggle under Cookie settings above, or contact us.',
 
       imyTitle: 'Right to complain',

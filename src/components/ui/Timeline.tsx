@@ -2,6 +2,9 @@
 
 import { motion } from "framer-motion";
 
+// Historik-tidslinjen på /about (AboutContent.tsx). Mobil: linje till vänster;
+// från sm: mittlinje med posterna växelvis vänster/höger.
+
 interface TimelineItem {
   year: string;
   title: string;

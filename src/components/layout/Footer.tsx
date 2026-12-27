@@ -14,11 +14,14 @@ export function Footer() {
 
   if (pathname.startsWith('/admin')) return null;
 
+  // Admin-värden från settings/contact; annars hårdkodade defaults i CONTACT_ITEMS
+  // (src/lib/types.ts) — indexen förutsätter ordningen e-post, LinkedIn, Instagram.
   const footerEmail = contact?.email ?? CONTACT_ITEMS[0].label;
   const footerEmailHref = contact?.email ? `mailto:${contact.email}` : CONTACT_ITEMS[0].href;
   const footerLinkedin = contact?.linkedin || CONTACT_ITEMS[1].href;
   const footerInstagram = contact?.instagram || CONTACT_ITEMS[2].href;
 
+  // Admin-listan används bara när den är komplett (exakt 4) — annars defaults
   const sectionItems =
     links?.sectionLinks && links.sectionLinks.length === 4
       ? links.sectionLinks
