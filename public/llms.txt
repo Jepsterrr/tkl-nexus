@@ -1,6 +1,6 @@
 # TKL NEXUS
 
-> TKL NEXUS är Teknologkårens officiella arbetsmarknadsportal vid Luleå tekniska universitet (LTU). Plattformen kopplar samman LTU:s 1 600+ ingenjörsstudenter med teknik- och industriföretag via exjobb, praktik, traineeprogram, karriärevent och kårförmåner.
+> TKL NEXUS är Teknologkårens officiella arbetsmarknadsportal vid Luleå tekniska universitet (LTU). Plattformen kopplar samman LTU:s 1 650+ ingenjörsstudenter med teknik- och industriföretag via exjobb, praktik, traineeprogram, karriärevent och kårförmåner.
 
 ## Plattformen
 

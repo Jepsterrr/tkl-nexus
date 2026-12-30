@@ -88,12 +88,15 @@ export default function RootLayout({
       height: 180,
     },
     description: 'TKL NEXUS är Teknologkårens officiella arbetsmarknadsportal vid Luleå tekniska universitet — kopplar samman LTU-studenter med exjobb, praktik och karriärmöjligheter.',
+    email: 'ao@teknologkaren.se',
     sameAs: [
       'https://linkedin.com/in/tkl-nexus/',
-      'https://www.teknologkaren.se',
+      'https://instagram.com/tkl_nexus',
     ],
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Tekniktorget 3',
+      postalCode: '977 54',
       addressLocality: 'Luleå',
       addressRegion: 'Norrbotten',
       addressCountry: 'SE',

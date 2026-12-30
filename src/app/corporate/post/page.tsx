@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Annonsera hos TKL NEXUS — Publicera Jobb, Event & Deals',
-    description: 'Publicera jobb, event och deals till LTU:s 1 600+ studenter.',
+    description: 'Publicera jobb, event och deals till LTU:s 1 650+ studenter.',
     url: 'https://tklnexus.se/corporate/post',
     siteName: 'TKL NEXUS',
     locale: 'sv_SE',

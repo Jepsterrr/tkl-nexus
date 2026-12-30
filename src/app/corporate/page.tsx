@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/corporate' },
   title: 'Rekrytera LTU-studenter & Annonsera Exjobb',
   description:
-    'Nå 1 600+ ingenjörsstudenter vid Luleå tekniska universitet. Publicera exjobb och praktikplatser, boka events och stärk ert employer brand via Teknologkårens arbetsmarknadsportal.',
+    'Nå 1 650+ ingenjörsstudenter vid Luleå tekniska universitet. Publicera exjobb och praktikplatser, boka events och stärk ert employer brand via Teknologkårens arbetsmarknadsportal.',
   keywords: [
     'rekrytera ingenjörer LTU', 'annonsera exjobb Luleå', 'employer branding LTU',
     'samarbeta Teknologkåren', 'praktikplatser LTU', 'ingenjörsstudenter Luleå',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Rekrytera LTU-studenter & Annonsera Exjobb',
     description:
-      'Nå 1 600+ ingenjörsstudenter vid LTU. Publicera exjobb, boka event och stärk ert employer brand via Teknologkåren.',
+      'Nå 1 650+ ingenjörsstudenter vid LTU. Publicera exjobb, boka event och stärk ert employer brand via Teknologkåren.',
     url: 'https://tklnexus.se/corporate',
     siteName: 'TKL NEXUS',
     locale: 'sv_SE',

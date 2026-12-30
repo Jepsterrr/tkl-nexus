@@ -1,0 +1,494 @@
+[
+  {
+    "id": "8o5wQttTJjrybfgrdHqg",
+    "name": "Lunchföreläsning",
+    "nameEn": "Lunch Lecture",
+    "description": "Håll en inspirerande föreläsning under lunchen och nå upp till 60 studenter. Ni presenterar er verksamhet och bjuder på mat.",
+    "descriptionEn": "Hold an inspiring lecture during lunch and reach up to 60 students. You present your business and provide food.",
+    "category": "activities",
+    "highlights": [
+      "Hålls 12:00–12:50",
+      "Ni bjuder på lunch",
+      "Max 60 deltagare",
+      "Passar alla sektioner"
+    ],
+    "highlightsEn": [
+      "Held 12:00–12:50",
+      "You provide lunch",
+      "Max 60 participants",
+      "Suits all sections"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 10,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "w99bgkbNbn2qeQ21bwGy",
+    "name": "Företagspub",
+    "nameEn": "Company Pub",
+    "description": "Träffa studenter i en avslappnad pubmiljö. Perfekt för nätverkande och att bygga ert arbetsgivarvarumärke.",
+    "descriptionEn": "Meet students in a relaxed pub setting. Perfect for networking and building your employer brand.",
+    "category": "activities",
+    "highlights": [
+      "Typiskt 17:00–21:00",
+      "Ni sponsrar dryck",
+      "Nätverksformat",
+      "Hög närvaro"
+    ],
+    "highlightsEn": [
+      "Typically 17:00–21:00",
+      "You sponsor drinks",
+      "Networking format",
+      "High attendance"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 20,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "5iRHQDzMtVr8gfTKaHx3",
+    "name": "Studiebesök",
+    "nameEn": "Company Visit",
+    "description": "Välkomna studenter till er arbetsplats för en guidad tur och inblick i er vardag.",
+    "descriptionEn": "Welcome students to your workplace for a guided tour and insight into your daily operations.",
+    "category": "activities",
+    "highlights": [
+      "Max 20–30 deltagare",
+      "Ni arrangerar på plats",
+      "Möjlighet till intervjuer",
+      "Starkt arbetsgivarvarumärke"
+    ],
+    "highlightsEn": [
+      "Max 20–30 participants",
+      "Arranged on-site",
+      "Interview opportunities",
+      "Strong employer branding"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 30,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "KcbAO3X7FIOE3CWGPuvj",
+    "name": "Branschkväll",
+    "nameEn": "Industry Evening",
+    "description": "En tematisk kväll med föreläsningar, paneler och nätverksmingel. Flera företag kan delta tillsammans.",
+    "descriptionEn": "A themed evening with talks, panels and networking. Multiple companies can participate together.",
+    "category": "activities",
+    "highlights": [
+      "Flera företag kan delta",
+      "Föreläsningar + mingel",
+      "Bred målgrupp",
+      "Hög synlighet"
+    ],
+    "highlightsEn": [
+      "Multiple companies can participate",
+      "Talks + networking",
+      "Broad audience",
+      "High visibility"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 40,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "f3BMkCn9VAuTv7aZguqs",
+    "name": "Caseevent",
+    "nameEn": "Case Event",
+    "description": "Låt studenter lösa ett verkligt problem från er verksamhet i team. Utmana och rekrytera framtidens talanger.",
+    "descriptionEn": "Let students solve a real problem from your business in teams. Challenge and recruit future talents.",
+    "category": "activities",
+    "highlights": [
+      "Halvdag eller heldag",
+      "Ni presenterar caset",
+      "Studenter tävlar i team",
+      "Prisutdelning ingår"
+    ],
+    "highlightsEn": [
+      "Half-day or full-day",
+      "You present the case",
+      "Students compete in teams",
+      "Prize ceremony included"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 50,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "SSDtCCePadAQSKihuEyA",
+    "name": "Trailerevent",
+    "nameEn": "Trailer Event",
+    "description": "Kort introduktionsevent där ni presenterar er verksamhet och väcker intresse inför framtida möjligheter.",
+    "descriptionEn": "Short intro event where you present your business and spark interest ahead of future opportunities.",
+    "category": "activities",
+    "highlights": [
+      "30–45 minuter",
+      "Presentationsformat",
+      "Bra för rekrytering",
+      "Kan kombineras med andra events"
+    ],
+    "highlightsEn": [
+      "30–45 minutes",
+      "Presentation format",
+      "Great for recruitment",
+      "Can be combined with other events"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 60,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "qdkRKKs2GXUXlP5scYmU",
+    "name": "Paneldiskussion",
+    "nameEn": "Panel Discussion",
+    "description": "Arrangera en paneldiskussion med representanter från er bransch. Hög interaktivitet och engagemang från studenterna.",
+    "descriptionEn": "Arrange a panel discussion with representatives from your industry. High interactivity and student engagement.",
+    "category": "activities",
+    "highlights": [
+      "3–5 panelister",
+      "Moderator ingår",
+      "Q&A-session",
+      "Hög interaktivitet"
+    ],
+    "highlightsEn": [
+      "3–5 panelists",
+      "Moderator included",
+      "Q&A session",
+      "Highly interactive"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 70,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "KuQAVuBnmjs9dHU5s0gA",
+    "name": "Öppen Q&A",
+    "nameEn": "Open Q&A",
+    "description": "Öppet frågestundformat där studenter kan ställa frågor direkt till era representanter i ett informellt sammanhang.",
+    "descriptionEn": "Open Q&A format where students can ask your representatives questions directly in an informal setting.",
+    "category": "activities",
+    "highlights": [
+      "Informellt format",
+      "1–3 representanter",
+      "45–60 minuter",
+      "Bra för studentrekrytering"
+    ],
+    "highlightsEn": [
+      "Informal format",
+      "1–3 representatives",
+      "45–60 minutes",
+      "Great for student recruitment"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 80,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "pp5Xei0WQrhLaKLpvovf",
+    "name": "Branschspecifik mässa",
+    "nameEn": "Industry Fair",
+    "description": "Monter på en tematisk mässa riktad mot studenter inom er sektor. Direktkontakt och hög närvaro.",
+    "descriptionEn": "Booth at a themed fair targeting students in your sector. Direct contact and high attendance.",
+    "category": "activities",
+    "highlights": [
+      "Monter ingår",
+      "Tematisk profilering",
+      "Direktkontakt med studenter",
+      "Hög närvaro"
+    ],
+    "highlightsEn": [
+      "Booth included",
+      "Thematic branding",
+      "Direct student contact",
+      "High attendance"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 90,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "T9g949WEa7nbzaO9mT32",
+    "name": "Företagslunch",
+    "nameEn": "Company Lunch",
+    "description": "Bjud in ett litet urval studenter på en exklusiv lunch för djupare samtal om er verksamhet och karriärmöjligheter.",
+    "descriptionEn": "Invite a select group of students to an exclusive lunch for deeper conversations about your business and career opportunities.",
+    "category": "activities",
+    "highlights": [
+      "Max 10–15 deltagare",
+      "Ni bjuder på lunch",
+      "Selektivt format",
+      "Djupa samtal"
+    ],
+    "highlightsEn": [
+      "Max 10–15 participants",
+      "You provide lunch",
+      "Selective format",
+      "Deep conversations"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 100,
+    "published": true,
+    "createdAt": "2026-05-21T08:00:00.000Z"
+  },
+  {
+    "id": "Jyihx5j9tufmKsf8oeiq",
+    "name": "Tentakaffe",
+    "nameEn": "Exam Coffee",
+    "description": "Bjud in studenter till kaffe och mingel under tentaperioden — ett enkelt men uppskattat sätt att synas och skapa goodwill hos stressade studenter.",
+    "descriptionEn": "Invite students to coffee and networking during the exam period — a simple but appreciated way to be visible and create goodwill with stressed students.",
+    "category": "services",
+    "highlights": [
+      "Synlighet under tentaperioden",
+      "Direktkontakt med studenter",
+      "Möjlighet att dela ut material"
+    ],
+    "highlightsEn": [
+      "Visibility during exam period",
+      "Direct contact with students",
+      "Opportunity to distribute material"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 110,
+    "published": true
+  },
+  {
+    "id": "zvxAz2xGMyJecfg5N7Vv",
+    "name": "Infomonter på campus",
+    "nameEn": "Info Stand on Campus",
+    "description": "Placera en infomonter i ett högtrafikerat område på campus och möt studenter i deras vardagliga miljö. Perfekt för rekrytering och varumärkesbyggande.",
+    "descriptionEn": "Place an info stand in a high-traffic area on campus and meet students in their everyday environment. Perfect for recruitment and brand building.",
+    "category": "services",
+    "highlights": [
+      "Hög synlighet på campus",
+      "Direktdialog med studenter",
+      "Flexibla tidsperioder"
+    ],
+    "highlightsEn": [
+      "High visibility on campus",
+      "Direct dialogue with students",
+      "Flexible time periods"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 120,
+    "published": true
+  },
+  {
+    "id": "63HOEFhplrAfBkhQL3bE",
+    "name": "Mässplats under LARV",
+    "nameEn": "Exhibition Space at LARV",
+    "description": "Säkra en mässplats under LARV — Luleå tekniska universitets stora arbetsmarknadsmässa. Möt hundratals ingenjörsstudenter under ett och samma tak.",
+    "descriptionEn": "Secure an exhibition space at LARV — Luleå University of Technology's major career fair. Meet hundreds of engineering students under one roof.",
+    "category": "services",
+    "highlights": [
+      "LTUs största karriärmässa",
+      "Hundratals besökare",
+      "Profilering mot teknikstudenter"
+    ],
+    "highlightsEn": [
+      "LTU's largest career fair",
+      "Hundreds of visitors",
+      "Profiling towards technology students"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 130,
+    "published": true
+  },
+  {
+    "id": "1cBChdFrUY8HASza6Njm",
+    "name": "Studentundersökning",
+    "nameEn": "Student Survey",
+    "description": "Nå ut med en undersökning till LTU:s teknologstudenter via Teknologkårens kanaler. Samla in värdefull data om preferenser, karriärplaner och branschtrender.",
+    "descriptionEn": "Reach out with a survey to LTU's technology students via the Student Union's channels. Collect valuable data on preferences, career plans and industry trends.",
+    "category": "services",
+    "highlights": [
+      "Direkt access till målgruppen",
+      "Hög svarsfrekvens via kårkanaler",
+      "Anpassad enkät efter behov"
+    ],
+    "highlightsEn": [
+      "Direct access to the target group",
+      "High response rate via union channels",
+      "Customized survey based on needs"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 140,
+    "published": true
+  },
+  {
+    "id": "xUzCYq1eNX6vz67xzi9w",
+    "name": "Affischer & bordspratare",
+    "nameEn": "Posters & Table Talkers",
+    "description": "Annonsera med affischer och bordspratare i kårens lokaler och gemensamma utrymmen på campus. Kostnadseffektiv synlighet under lång tid.",
+    "descriptionEn": "Advertise with posters and table talkers in the union's premises and common areas on campus. Cost-effective visibility over a long period.",
+    "category": "marketing",
+    "highlights": [
+      "Synlighet i kårens lokaler",
+      "Lång exponeringstid",
+      "Kostnadseffektivt format"
+    ],
+    "highlightsEn": [
+      "Visibility in union premises",
+      "Long exposure time",
+      "Cost-effective format"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 150,
+    "published": true
+  },
+  {
+    "id": "WOdQlcY4IiqJ0lallIE4",
+    "name": "Skärminslag",
+    "nameEn": "Screen Content",
+    "description": "Visas på Teknologkårens digitala skärmar i campusgemensamma utrymmen. Nå studenter med rörligt eller statiskt innehåll i hög trafik.",
+    "descriptionEn": "Displayed on the Student Union's digital screens in common campus areas. Reach students with moving or static content in high traffic.",
+    "category": "marketing",
+    "highlights": [
+      "Digitala skärmar på campus",
+      "Hög daglig exponering",
+      "Rörligt eller statiskt innehåll"
+    ],
+    "highlightsEn": [
+      "Digital screens on campus",
+      "High daily exposure",
+      "Moving or static content"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 160,
+    "published": true
+  },
+  {
+    "id": "vGj3IXbNLXdRQBPlbcaT",
+    "name": "Sociala medier-inlägg",
+    "nameEn": "Social Media Posts",
+    "description": "Nå ut till LTU-studenter via Teknologkårens sociala medier-kanaler. Vi hjälper er att kommunicera ert budskap till en engagerad studentpublik.",
+    "descriptionEn": "Reach LTU students via the Student Union's social media channels. We help you communicate your message to an engaged student audience.",
+    "category": "marketing",
+    "highlights": [
+      "Kårens sociala medier-kanaler",
+      "Engagerad studentpublik",
+      "Organisk räckvidd"
+    ],
+    "highlightsEn": [
+      "Union's social media channels",
+      "Engaged student audience",
+      "Organic reach"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 170,
+    "published": true
+  },
+  {
+    "id": "Qw0PyvbOAhX8PZWw5ntp",
+    "name": "Veckobrev",
+    "nameEn": "Weekly Newsletter",
+    "description": "Annonsera i Teknologkårens veckobrev som skickas ut till alla registrerade teknologstudenter på LTU. Direkt in i studenternas inbox varje vecka.",
+    "descriptionEn": "Advertise in the Student Union's weekly newsletter sent to all registered technology students at LTU. Directly into students' inboxes every week.",
+    "category": "marketing",
+    "highlights": [
+      "Direkt till studenternas inbox",
+      "Hög öppningsfrekvens",
+      "Veckovis distribution"
+    ],
+    "highlightsEn": [
+      "Directly to students' inboxes",
+      "High open rate",
+      "Weekly distribution"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 180,
+    "published": true
+  },
+  {
+    "id": "4ocTIuzKv2wizVIEFmJ9",
+    "name": "Samarbetslogga",
+    "nameEn": "Partner Logo",
+    "description": "Exponera ert företagsnamn och logotyp på Teknologkårens webbplats och i relevanta trycksaker som samarbetspartner till kåren.",
+    "descriptionEn": "Expose your company name and logo on the Student Union's website and in relevant printed materials as a partner to the union.",
+    "category": "marketing",
+    "highlights": [
+      "Logotyp på kårens webbplats",
+      "Partnerskap synligt hela terminen",
+      "Inkluderas i trycksaker"
+    ],
+    "highlightsEn": [
+      "Logo on union's website",
+      "Partnership visible all semester",
+      "Included in printed materials"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 190,
+    "published": true
+  },
+  {
+    "id": "7GfVYEP9rwDdzmaJXsKp",
+    "name": "Egen flik",
+    "nameEn": "Dedicated Tab",
+    "description": "Få en dedikerad sida eller flik på TKL NEXUS-portalen där ni kan presentera ert företag, era erbjudanden och kontaktinformation direkt för studenterna.",
+    "descriptionEn": "Get a dedicated page or tab on the TKL NEXUS portal where you can present your company, your offers and contact information directly to the students.",
+    "category": "marketing",
+    "highlights": [
+      "Egen sida på NEXUS-portalen",
+      "Fullt anpassningsbart innehåll",
+      "Direktlänk till era erbjudanden"
+    ],
+    "highlightsEn": [
+      "Own page on the NEXUS portal",
+      "Fully customizable content",
+      "Direct link to your offerings"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 200,
+    "published": true
+  },
+  {
+    "id": "ANPiTvrUERNkiiluP6Fm",
+    "name": "Studentrabatter via TKL",
+    "nameEn": "Student Discounts via TKL",
+    "description": "Erbjud exklusiva studentrabatter via Teknologkårens rabattportal. Bygg varumärkeslojalitet tidigt och nå studenter som snart tar steget ut i arbetslivet.",
+    "descriptionEn": "Offer exclusive student discounts via the Student Union's discount portal. Build brand loyalty early and reach students who are about to enter the workforce.",
+    "category": "marketing",
+    "highlights": [
+      "Exponering i NEXUS Deals",
+      "Bygger tidig varumärkeslojalitet",
+      "Nå framtidens yrkesverksamma"
+    ],
+    "highlightsEn": [
+      "Exposure in NEXUS Deals",
+      "Builds early brand loyalty",
+      "Reach tomorrow's professionals"
+    ],
+    "price": "Kontakta oss",
+    "priceEn": "Contact us",
+    "order": 210,
+    "published": true
+  }
+]

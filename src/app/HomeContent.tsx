@@ -237,11 +237,11 @@ export function HomeContent() {
             </div>
 
             {/* Description */}
-            <RevealItem>
+            <div className="hero-reveal" style={{ animationDelay: '0.2s' }}>
               <p className="mt-8 text-base sm:text-lg md:text-xl hero-text-muted max-w-2xl mx-auto leading-relaxed">
                 {home.description}
               </p>
-            </RevealItem>
+            </div>
 
             {/* Mobile trust chips — multi-colour matching feature card accents */}
             <RevealItem className="flex flex-wrap justify-center gap-2 mt-4 lg:hidden">

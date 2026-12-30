@@ -442,6 +442,44 @@ export function CareerContent() {
                       </div>
                     )}
                   </motion.div>
+                ) : !error ? (
+                  // Tomt state — inom mode="wait" så det inte ritas under skelettet och hoppar (CLS)
+                  <motion.div
+                      key="empty"
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex flex-col items-center justify-center py-16 sm:py-20 px-6 text-center rounded-2xl"
+                    style={{ background: 'var(--about-card-bg)', border: '1px solid var(--about-card-border)' }}
+                  >
+                    <Briefcase className="w-10 h-10 mb-4 opacity-40" style={{ color: '#3B82F6' }} aria-hidden="true" />
+                    <p className="text-base sm:text-lg hero-text-muted max-w-[44ch]">
+                      {filters.q.trim()
+                        ? opportunity.searchNoResults.replace('{query}', () => filters.q.trim())
+                        : activeCount === 0
+                          ? opportunity.noOpps
+                          : opportunity.noOppsFiltered}
+                    </p>
+                    {activeCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="mt-6 min-h-11 px-5 rounded-xl text-sm font-semibold cursor-pointer transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--text-blue)"
+                        style={BLUE_TINT}
+                      >
+                        {opportunity.resetFilters}
+                      </button>
+                    )}
+                    {activeCount === 0 && (
+                      <Link
+                        href="/corporate/post"
+                        className="mt-6 inline-flex items-center gap-2 min-h-11 px-5 rounded-xl text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
+                        style={BLUE_TINT}
+                      >
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        {opportunity.emptyStateCta}
+                      </Link>
+                    )}
+                  </motion.div>
                 ) : null}
               </AnimatePresence>
 
@@ -462,44 +500,6 @@ export function CareerContent() {
                 </div>
               )}
 
-              {/* Tomt state */}
-              {!loading && !error && filteredItems.length === 0 && (
-                <motion.div
-                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center py-16 sm:py-20 px-6 text-center rounded-2xl"
-                  style={{ background: 'var(--about-card-bg)', border: '1px solid var(--about-card-border)' }}
-                >
-                  <Briefcase className="w-10 h-10 mb-4 opacity-40" style={{ color: '#3B82F6' }} aria-hidden="true" />
-                  <p className="text-base sm:text-lg hero-text-muted max-w-[44ch]">
-                    {filters.q.trim()
-                      ? opportunity.searchNoResults.replace('{query}', () => filters.q.trim())
-                      : activeCount === 0
-                        ? opportunity.noOpps
-                        : opportunity.noOppsFiltered}
-                  </p>
-                  {activeCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={resetFilters}
-                      className="mt-6 min-h-11 px-5 rounded-xl text-sm font-semibold cursor-pointer transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--text-blue)"
-                      style={BLUE_TINT}
-                    >
-                      {opportunity.resetFilters}
-                    </button>
-                  )}
-                  {activeCount === 0 && (
-                    <Link
-                      href="/corporate/post"
-                      className="mt-6 inline-flex items-center gap-2 min-h-11 px-5 rounded-xl text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
-                      style={BLUE_TINT}
-                    >
-                      <Plus className="w-4 h-4" aria-hidden="true" />
-                      {opportunity.emptyStateCta}
-                    </Link>
-                  )}
-                </motion.div>
-              )}
             </div>
           </div>
         </div>

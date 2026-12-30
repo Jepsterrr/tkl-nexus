@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/corporate/services' },
   title: 'Produktportfölj — TKL NEXUS Tjänster & Aktiviteter',
   description:
-    'Aktiviteter, tjänster och marknadsföring för företag som vill nå LTU:s 1 600+ studenter via Teknologkåren.',
+    'Aktiviteter, tjänster och marknadsföring för företag som vill nå LTU:s 1 650+ studenter via Teknologkåren.',
   openGraph: {
     title: 'Produktportfölj — TKL NEXUS',
     description: 'Se hela utbudet av aktiviteter, tjänster och marknadsföring.',

@@ -10,7 +10,14 @@ import { StaggerReveal, RevealItem } from '@/components/motion/StaggerReveal';
 import { ProductCard } from '@/components/ui/ProductCard';
 // Service-lagret importeras dynamiskt i effekten — statisk import drar in
 // Firestore-SDK:t (~145 kB gzip) i sidans hydration-bundle och försämrar LCP.
-import type { TKLProduct } from '@/lib/schemas/product';
+import { TKLProductSchema, type TKLProduct } from '@/lib/schemas/product';
+import seedJson from '@/lib/generated/products.json';
+
+// Byggtidsdata så tjänsterna finns i den statiska HTML:en; ersätts av färsk data i effekten.
+const SEED = (seedJson as unknown[]).flatMap((p) => {
+  const r = TKLProductSchema.safeParse(p);
+  return r.success ? [r.data] : [];
+});
 
 // /corporate/services — produktportfölj ur Firestore-kollektionen `products` (published == true,
 // sorterad på `order`), grupperad per kategori. Ny kategori kräver ändring i schemat, här och i i18n.
@@ -36,19 +43,19 @@ export function ServicesContent() {
   const { t } = useLanguage();
   const s = t.services;
 
-  const [products, setProducts] = useState<TKLProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<TKLProduct[]>(SEED);
+  const [loading, setLoading] = useState(SEED.length === 0);
   const [error, setError] = useState(false);
   const [fetchKey, setFetchKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    setLoading(SEED.length === 0);
     setError(false);
     import('@/lib/services/products')
       .then((m) => m.getProducts())
       .then((data) => { if (!cancelled) { setProducts(data); setLoading(false); } })
-      .catch(() => { if (!cancelled) { setError(true); setLoading(false); } });
+      .catch(() => { if (!cancelled) { if (SEED.length === 0) setError(true); setLoading(false); } });
     return () => { cancelled = true; };
   }, [fetchKey]);
 
@@ -94,11 +101,11 @@ export function ServicesContent() {
                 <span className="text-accent-purple">{s.headingAccent}</span>
               </h1>
             </div>
-            <RevealItem>
+            <div className="hero-reveal" style={{ animationDelay: '0.2s' }}>
               <p className="mt-6 text-base sm:text-lg hero-text-muted max-w-2xl mx-auto leading-relaxed">
                 {s.description}
               </p>
-            </RevealItem>
+            </div>
             <RevealItem className="flex flex-wrap justify-center gap-3 mt-8">
               <Link
                 href="/about#kontakt"

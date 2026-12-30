@@ -67,7 +67,7 @@ export const TRANSLATIONS = {
       heading: 'Bygger broar\u00a0till',
       headingAccent: 'framtidens karriärer',
       description:
-        'Hitta exjobb, events och kårförmåner — eller nå LTU:s 1 600+ studenter via Teknologkårens arbetsmarknadsportal.',
+        'Hitta exjobb, events och kårförmåner — eller nå LTU:s 1 650+ studenter via Teknologkårens arbetsmarknadsportal.',
       ctaStudents: 'Studenter',
       ctaStudentsSub: 'Exjobb, events & förmåner',
       ctaCorporate: 'Företag',
@@ -108,7 +108,7 @@ export const TRANSLATIONS = {
         },
       },
       pills: {
-        students: '1 600+ studenter',
+        students: '1 650+ studenter',
         companies: 'Partnerföretag',
         types: 'Exjobb · Praktik · Trainee',
       },
@@ -426,7 +426,7 @@ export const TRANSLATIONS = {
       empty: 'Inga publicerade tjänster just nu.',
       retry: 'Försök igen',
       pills: {
-        members: '1 600+ studenter',
+        members: '1 650+ studenter',
         corporate: 'LTU · Luleå',
         portfolio: 'Aktiviteter · Tjänster · Marknadsföring',
       },
@@ -571,7 +571,7 @@ export const TRANSLATIONS = {
       intro: 'Här beskriver vi hur Teknologkåren vid Luleå tekniska universitet hanterar dina uppgifter och cookies på TKL NEXUS.',
 
       controllerTitle: 'Personuppgiftsansvarig',
-      controllerBody: 'Teknologkåren vid Luleå tekniska universitet, org.nr 897000-5388, Kårhusvägen 5, 977 54 Luleå, är personuppgiftsansvarig för behandlingen av dina uppgifter på denna webbplats.',
+      controllerBody: 'Teknologkåren vid Luleå tekniska universitet, org.nr 897000-5388, Tekniktorget 3, 977 54 Luleå, är personuppgiftsansvarig för behandlingen av dina uppgifter på denna webbplats.',
 
       dataTitle: 'Vad vi samlar in',
       dataBody: 'Med ditt samtycke samlar vi in pseudonyma besöksdata via PostHog: sidvisningar, klick, scroll-djup och webbläsartyp. En pseudonym identifierare (UUID) lagras i din webbläsares localStorage. IP-adresser anonymiseras av PostHog omedelbart vid mottagning och lagras aldrig i sin helhet. Inga uppgifter som direkt identifierar dig — som namn eller e-post — samlas in. Utöver detta tar de tjänster som levererar själva webbplatsen emot din IP-adress varje gång en sida laddas, oavsett om du samtyckt till analys eller inte — se avsnittet Nödvändiga tjänster.',
@@ -688,7 +688,7 @@ export const TRANSLATIONS = {
       heading: 'Building bridges to',
       headingAccent: 'future careers',
       description:
-        "Find thesis projects, events and student benefits — or connect with LTU's 1,600+ students through Teknologkåren's career portal.",
+        "Find thesis projects, events and student benefits — or connect with LTU's 1,650+ students through Teknologkåren's career portal.",
       ctaStudents: 'Students',
       ctaStudentsSub: 'Thesis, events & benefits',
       ctaCorporate: 'Companies',
@@ -729,7 +729,7 @@ export const TRANSLATIONS = {
         },
       },
       pills: {
-        students: '1,600+ students',
+        students: '1,650+ students',
         companies: 'Partner companies',
         types: 'Thesis · Internship · Trainee',
       },
@@ -1042,7 +1042,7 @@ export const TRANSLATIONS = {
       empty: 'No published services right now.',
       retry: 'Try again',
       pills: {
-        members: '1,600+ students',
+        members: '1,650+ students',
         corporate: 'LTU · Luleå',
         portfolio: 'Activities · Services · Marketing',
       },
@@ -1187,7 +1187,7 @@ export const TRANSLATIONS = {
       intro: 'This page describes how Teknologkåren at Luleå University of Technology handles your data and cookies on TKL NEXUS.',
 
       controllerTitle: 'Data Controller',
-      controllerBody: 'Teknologkåren vid Luleå tekniska universitet, org. no. 897000-5388, Kårhusvägen 5, 977 54 Luleå, Sweden, is the data controller for the processing of your personal data on this website.',
+      controllerBody: 'Teknologkåren vid Luleå tekniska universitet, org. no. 897000-5388, Tekniktorget 3, 977 54 Luleå, Sweden, is the data controller for the processing of your personal data on this website.',
 
       dataTitle: 'What we collect',
       dataBody: "With your consent, we collect pseudonymous visit data via PostHog: page views, clicks, scroll depth and browser type. A pseudonymous identifier (UUID) is stored in your browser's localStorage. IP addresses are anonymised by PostHog immediately upon receipt and are never stored in full. No data that directly identifies you — such as name or email — is collected. In addition, the services that deliver the website itself receive your IP address every time a page loads, whether or not you have consented to analytics — see the Necessary services section.",

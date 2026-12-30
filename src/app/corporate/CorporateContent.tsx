@@ -41,13 +41,13 @@ export function CorporateContent() {
   const bgUrl = heroImages?.corporateUrl || '/images/heroes/corporate.svg';
   const imgLoaded = useImageLoad(bgUrl);
 
-  // Siffrorna redigeras i admin (settings/stats); '1 600+' bör hållas i synk med metadata i corporate/page.tsx, post/page.tsx och services/page.tsx.
-  const members = stats?.members ?? '1 600+';
+  // Siffrorna redigeras i admin (settings/stats); '1 650+' bör hållas i synk med metadata i corporate/page.tsx, post/page.tsx och services/page.tsx.
+  const members = stats?.members ?? '1 650+';
   // Antal sektioner kommer enbart från admin (settings/stats) — en hårdkodad
   // fallback motsade admin-värdet. Saknas det visas statistiken inte alls.
   const STATS: StatItem[] = [
     { value: members, label: corporate.stats.members },
-    { value: stats?.programs ?? '30', label: corporate.stats.programs },
+    { value: stats?.programs ?? '15', label: corporate.stats.programs },
     ...(stats?.sections ? [{ value: stats.sections, label: corporate.stats.sections }] : []),
   ];
 
@@ -152,11 +152,11 @@ export function CorporateContent() {
               </span>
             </RevealItem>
 
-            <RevealItem>
+            <div className="hero-reveal" style={{ animationDelay: '0.2s' }}>
               <p className="text-xl sm:text-2xl font-medium hero-text leading-snug max-w-[30ch] text-balance mb-6">
                 {corporate.description}
               </p>
-            </RevealItem>
+            </div>
 
             {/* Discreet facts line */}
             <RevealItem className="mb-10">

@@ -7,6 +7,7 @@
  *
  * Utflöden:
  *   - src/lib/generated/{career,events,deals}-jsonld.json  (ItemList-objekt)
+ *   - src/lib/generated/products.json  (startvärde för /corporate/services i statisk HTML)
  *   - public/llms.txt  (innehåll mellan LISTINGS-markörerna)
  *   - public/seo-hash.txt  (hash av den publika datan)
  *
@@ -128,6 +129,17 @@ function buildDeals(docs) {
   return { list: itemList('Aktuella förmåner', elements), active };
 }
 
+/** Publicerade tjänster i visningsordning, bara fälten i TKLProductSchema. */
+function buildProducts(docs) {
+  return docs
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+    .map((d) => ({
+      id: d.id, name: d.name, nameEn: d.nameEn, description: d.description, descriptionEn: d.descriptionEn,
+      category: d.category, highlights: d.highlights, highlightsEn: d.highlightsEn,
+      price: d.price, priceEn: d.priceEn, order: d.order, published: d.published, createdAt: toIso(d.createdAt),
+    }));
+}
+
 function fmtDate(iso) {
   if (!iso) return '';
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', dateStyle: 'medium' }).format(new Date(iso));
@@ -170,7 +182,7 @@ function writeLlms(section) {
 }
 
 /** Stabil hash: bara publicerade fält, sorterat på id. */
-function computeHash(career, events, deals) {
+function computeHash(career, events, deals, products) {
   const pickCareer = (d) => ({ id: d.id, title: d.title, company: d.company, type: d.type, location: d.location, deadline: d.deadline, applyUrl: d.applyUrl ?? '', description: d.description ?? '' });
   const pickEvent = (d) => ({ id: d.id, title: d.title, date: d.date, endDate: d.endDate, location: d.location, description: d.description ?? '' });
   const pickDeal = (d) => ({ id: d.id, title: d.title, company: d.company, discount: d.discount ?? '', description: d.description ?? '', link: d.link ?? '' });
@@ -179,6 +191,7 @@ function computeHash(career, events, deals) {
     career: career.map(pickCareer).sort(byId),
     events: events.map(pickEvent).sort(byId),
     deals: deals.map(pickDeal).sort(byId),
+    products,
   });
   return createHash('sha256').update(normalized).digest('hex');
 }
@@ -196,17 +209,19 @@ async function main() {
     return;
   }
 
-  let career, events, deals;
+  let career, events, deals, products;
   try {
     const db = getFirestore(initializeApp(firebaseConfig));
-    const [c, e, dl] = await Promise.all([
+    const [c, e, dl, p] = await Promise.all([
       fetchPublished(db, 'career'),
       fetchPublished(db, 'events'),
       fetchPublished(db, 'deals'),
+      fetchPublished(db, 'products'),
     ]);
     career = buildCareer(c);
     events = buildEvents(e);
     deals = buildDeals(dl);
+    products = buildProducts(p);
   } catch (err) {
     // Degradera tyst — skriv inga filer, fäll aldrig deployen.
     console.warn('[seo] Firestore-hämtning misslyckades, behåller befintlig data:', err?.message ?? err);
@@ -214,7 +229,7 @@ async function main() {
     return;
   }
 
-  const hash = computeHash(career.active, events.active, deals.active);
+  const hash = computeHash(career.active, events.active, deals.active, products);
 
   if (checkLive) {
     let liveHash = '';
@@ -232,10 +247,11 @@ async function main() {
   writeFileSync(join(GEN_DIR, 'career-jsonld.json'), JSON.stringify(career.list, null, 2) + '\n');
   writeFileSync(join(GEN_DIR, 'events-jsonld.json'), JSON.stringify(events.list, null, 2) + '\n');
   writeFileSync(join(GEN_DIR, 'deals-jsonld.json'), JSON.stringify(deals.list, null, 2) + '\n');
+  writeFileSync(join(GEN_DIR, 'products.json'), JSON.stringify(products, null, 2) + '\n');
   writeLlms(buildLlmsSection(career.active, events.active, deals.active));
   writeFileSync(HASH_PATH, hash + '\n');
 
-  console.log(`[seo] career=${career.active.length} events=${events.active.length} deals=${deals.active.length} hash=${hash.slice(0, 12)}`);
+  console.log(`[seo] career=${career.active.length} events=${events.active.length} deals=${deals.active.length} products=${products.length} hash=${hash.slice(0, 12)}`);
 }
 
 main().catch((err) => {
