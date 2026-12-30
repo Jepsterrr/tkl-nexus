@@ -16,11 +16,19 @@ async function handleRequest(request, ctx) {
 }
 
 async function retrieveAsset(request, pathWithParams, ctx) {
-  let response = await caches.default.match(request);
+  // Origin måste med till PostHog, annars saknar svaret Access-Control-Allow-Origin.
+  // Den ingår i cachenyckeln (Cache API ignorerar Vary: Origin).
+  const origin = request.headers.get('Origin') ?? '';
+  const keyUrl = new URL(request.url);
+  keyUrl.searchParams.set('__origin', origin);
+  const cacheKey = new Request(keyUrl);
+  let response = await caches.default.match(cacheKey);
   if (!response) {
-    response = await fetch(`https://${ASSET_HOST}${pathWithParams}`);
+    response = await fetch(`https://${ASSET_HOST}${pathWithParams}`, {
+      headers: origin ? { Origin: origin } : {},
+    });
     // Cacha bara lyckade svar — ett tillfälligt fel ska inte fastna i edge-cachen
-    if (response.ok) ctx.waitUntil(caches.default.put(request, response.clone()));
+    if (response.ok) ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
   }
   return response;
 }
